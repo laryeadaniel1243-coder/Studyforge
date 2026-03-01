@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyForge — Learning Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#09090f;
+  --s1:#111118;
+  --s2:#18181f;
+  --s3:#222230;
+  --border:#2a2a38;
+  --border2:#35354a;
+  --text:#f0f0ff;
+  --muted:#7070a0;
+  --dim:#404060;
+
+  --math:#ff6b35;
+  --math-bg:rgba(255,107,53,0.08);
+  --sci:#00d4aa;
+  --sci-bg:rgba(0,212,170,0.08);
+  --hist:#e8a838;
+  --hist-bg:rgba(232,168,56,0.08);
+  --lang:#a78bfa;
+  --lang-bg:rgba(167,139,250,0.08);
+  --chem:#f43f5e;
+  --chem-bg:rgba(244,63,94,0.08);
+
+  --xp:#fbbf24;
+  --r:12px;
+  --r2:8px;
+}
+
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Syne',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* Ambient glow */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 15% 0%, rgba(255,107,53,0.04) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 50% at 85% 100%, rgba(0,212,170,0.04) 0%, transparent 70%);
+  pointer-events:none;z-index:0;
+}
+
+/* ── HEADER ── */
+header{
+  position:sticky;top:0;z-index:300;
+  height:56px;
+  background:rgba(9,9,15,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 1.5rem;gap:1rem;
+}
+
+.wordmark{
+  font-family:'Instrument Serif',serif;
+  font-size:1.4rem;
+  font-style:italic;
+  letter-spacing:-0.02em;
+  background:linear-gradient(135deg,#ff6b35,#a78bfa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  flex-shrink:0;
+}
+
+.header-nav{
+  display:flex;gap:0.3rem;margin-left:0.5rem;
+}
+
+.hnav-btn{
+  padding:0.35rem 0.85rem;
+  border-radius:var(--r2);
+  border:none;background:transparent;
+  font-family:'Syne',sans-serif;
+  font-size:0.78rem;font-weight:600;
+  color:var(--muted);cursor:pointer;
+  transition:all 0.15s;
+}
+.hnav-btn:hover{background:var(--s2);color:var(--text)}
+.hnav-btn.active{background:var(--s3);color:var(--text)}
+
+.header-right{display:flex;align-items:center;gap:1rem;margin-left:auto}
+
+.xp-widget{
+  display:flex;align-items:center;gap:0.6rem;
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:99px;padding:0.3rem 0.9rem 0.3rem 0.6rem;
+}
+
+.xp-icon{font-size:0.9rem}
+.xp-text{font-size:0.75rem;font-weight:700;color:var(--xp)}
+.xp-track{width:60px;height:4px;background:var(--s3);border-radius:99px;overflow:hidden}
+.xp-fill{height:100%;background:var(--xp);border-radius:99px;transition:width 0.6s ease}
+
+.streak{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.75rem;font-weight:500;
+  color:#fb923c;
+  background:rgba(251,146,60,0.1);
+  border:1px solid rgba(251,146,60,0.25);
+  border-radius:99px;padding:0.3rem 0.75rem;
+}
+
+.level-badge{
+  background:var(--s3);border:1px solid var(--border2);
+  border-radius:99px;padding:0.3rem 0.75rem;
+  font-size:0.72rem;font-weight:700;color:var(--muted);
+}
+
+/* ── LAYOUT ── */
+.shell{
+  display:grid;
+  grid-template-columns:200px 1fr;
+  min-height:calc(100vh - 56px);
+  position:relative;z-index:1;
+}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  border-right:1px solid var(--border);
+  padding:1.2rem 0.8rem;
+  display:flex;flex-direction:column;gap:2px;
+  position:sticky;top:56px;height:calc(100vh - 56px);
+  overflow-y:auto;
+}
+
+.sidebar::-webkit-scrollbar{width:3px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border)}
+
+.sb-section{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.6rem;font-weight:500;
+  letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--dim);padding:1rem 0.6rem 0.4rem;
+}
+
+.sb-btn{
+  display:flex;align-items:center;gap:0.65rem;
+  padding:0.55rem 0.75rem;
+  border-radius:var(--r2);border:none;
+  background:transparent;
+  font-family:'Syne',sans-serif;
+  font-size:0.82rem;font-weight:600;
+  color:var(--muted);cursor:pointer;text-align:left;
+  transition:all 0.12s;width:100%;
+}
+.sb-btn:hover{background:var(--s2);color:var(--text)}
+.sb-btn.active{background:var(--s3);color:var(--text)}
+.sb-btn.active .sb-icon{opacity:1}
+
+.sb-icon{font-size:0.95rem;opacity:0.6;flex-shrink:0;width:18px;text-align:center}
+.sb-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* Sidebar subject progress */
+.sb-progress{
+  margin-top:auto;
+  border-top:1px solid var(--border);
+  padding-top:1rem;margin-left:0.2rem;margin-right:0.2rem;
+}
+.sb-subj{display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem}
+.sb-subj-name{font-size:0.7rem;color:var(--muted);width:32px;flex-shrink:0}
+.sb-subj-bar{flex:1;height:3px;background:var(--s3);border-radius:99px;overflow:hidden}
+.sb-subj-fill{height:100%;border-radius:99px;transition:width 0.8s ease}
+.sb-subj-pct{font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:var(--dim);width:28px;text-align:right}
+
+/* ── MAIN ── */
+main{padding:2rem;overflow-y:auto}
+
+/* ── VIEWS ── */
+.view{display:none}
+.view.active{display:block;animation:vfade 0.25s ease}
+@keyframes vfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SECTION HEADING ── */
+.page-title{
+  font-family:'Instrument Serif',serif;
+  font-size:2rem;font-style:italic;
+  letter-spacing:-0.02em;margin-bottom:0.3rem;
+}
+.page-sub{font-size:0.82rem;color:var(--muted);margin-bottom:2rem}
+
+/* ── CARDS ── */
+.grid-3{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem}
+
+.card{
+  background:var(--s1);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:1.3rem;
+  transition:border-color 0.2s,transform 0.18s,box-shadow 0.18s;
+}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,0.4)}
+
+.card.clickable{cursor:pointer}
+
+/* Subject cards */
+.subj-card{
+  position:relative;overflow:hidden;
+  cursor:pointer;
+}
+
+.subj-card-glow{
+  position:absolute;top:-20px;right:-20px;
+  width:90px;height:90px;border-radius:50%;
+  opacity:0;transition:opacity 0.3s;
+}
+.subj-card:hover .subj-card-glow{opacity:1}
+
+.subj-card-icon{font-size:2rem;margin-bottom:0.9rem}
+.subj-card-name{font-size:0.95rem;font-weight:800;margin-bottom:0.3rem}
+.subj-card-desc{font-size:0.75rem;color:var(--muted);line-height:1.5;margin-bottom:1rem}
+
+.subj-tag{
+  display:inline-block;
+  font-size:0.65rem;font-weight:700;
+  padding:0.2rem 0.55rem;border-radius:99px;
+  font-family:'JetBrains Mono',monospace;
+}
+
+.subj-prog-row{display:flex;align-items:center;gap:0.6rem;margin-top:0.8rem}
+.subj-prog-bar{flex:1;height:4px;background:var(--s3);border-radius:99px;overflow:hidden}
+.subj-prog-fill{height:100%;border-radius:99px;transition:width 0.6s}
+.subj-prog-pct{font-size:0.7rem;color:var(--muted);font-family:'JetBrains Mono',monospace}
+
+/* ── STAT CARDS ── */
+.stat-card{text-align:center;padding:1.2rem}
+.stat-num{
+  font-family:'Instrument Serif',serif;
+  font-size:2.2rem;line-height:1;margin-bottom:0.3rem;
+}
+.stat-label{font-size:0.72rem;color:var(--muted);font-weight:600;letter-spacing:0.04em}
+
+/* ── LESSON ── */
+.lesson-grid{display:grid;gap:0.6rem;margin-bottom:2rem}
+
+.lesson-row{
+  display:flex;align-items:center;gap:1rem;
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r2);padding:1rem 1.2rem;
+  cursor:pointer;transition:all 0.15s;
+}
+.lesson-row:hover{border-color:var(--border2);background:var(--s2)}
+.lesson-row.completed{opacity:0.6}
+
+.lesson-num{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;font-weight:500;color:var(--dim);
+  width:24px;flex-shrink:0;
+}
+.lesson-icon{font-size:1.1rem;flex-shrink:0}
+.lesson-info{flex:1}
+.lesson-title{font-size:0.88rem;font-weight:700}
+.lesson-meta{font-size:0.72rem;color:var(--muted);margin-top:0.15rem}
+.lesson-badge{
+  font-size:0.65rem;font-weight:700;
+  padding:0.2rem 0.6rem;border-radius:99px;
+  font-family:'JetBrains Mono',monospace;
+  flex-shrink:0;
+}
+
+/* Lesson content modal */
+.lesson-modal{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.85);
+  backdrop-filter:blur(8px);
+  z-index:500;
+  display:none;align-items:center;justify-content:center;
+  padding:2rem;
+}
+.lesson-modal.open{display:flex}
+.lesson-pane{
+  background:var(--s1);
+  border:1px solid var(--border2);
+  border-radius:var(--r);
+  width:100%;max-width:680px;
+  max-height:88vh;overflow-y:auto;
+  padding:2rem;
+  animation:vfade 0.25s ease;
+}
+.lesson-pane::-webkit-scrollbar{width:4px}
+.lesson-pane::-webkit-scrollbar-thumb{background:var(--border2)}
+
+.lesson-pane h2{
+  font-family:'Instrument Serif',serif;
+  font-size:1.6rem;font-style:italic;
+  margin-bottom:0.3rem;
+}
+.lesson-pane .lp-meta{
+  font-size:0.72rem;color:var(--muted);
+  font-family:'JetBrains Mono',monospace;
+  margin-bottom:1.5rem;
+}
+.lesson-pane .lp-body{
+  font-size:0.9rem;line-height:1.8;color:#d0d0e8;
+}
+.lesson-pane .lp-body h3{
+  font-size:1rem;font-weight:800;margin:1.5rem 0 0.5rem;color:var(--text);
+}
+.lesson-pane .lp-body p{margin-bottom:0.8rem}
+.lesson-pane .lp-body ul{padding-left:1.2rem;margin-bottom:0.8rem}
+.lesson-pane .lp-body li{margin-bottom:0.4rem}
+.lesson-pane .formula{
+  background:var(--s3);border:1px solid var(--border2);
+  border-radius:var(--r2);
+  padding:0.8rem 1.2rem;margin:1rem 0;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.9rem;color:var(--text);
+  text-align:center;
+}
+.lesson-pane .callout{
+  background:rgba(167,139,250,0.08);
+  border-left:3px solid var(--lang);
+  padding:0.8rem 1rem;border-radius:0 var(--r2) var(--r2) 0;
+  margin:1rem 0;font-size:0.85rem;
+}
+.lesson-pane .callout.orange{background:rgba(255,107,53,0.08);border-color:var(--math)}
+.lesson-pane .callout.teal{background:rgba(0,212,170,0.08);border-color:var(--sci)}
+.lesson-pane .callout.red{background:rgba(244,63,94,0.08);border-color:var(--chem)}
+
+.lp-actions{display:flex;gap:0.8rem;margin-top:2rem;align-items:center}
+
+/* ── QUIZ ── */
+.quiz-top{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+
+.subject-tabs{display:flex;gap:0.4rem;flex-wrap:wrap}
+.subj-tab{
+  padding:0.38rem 0.85rem;border-radius:99px;
+  border:1px solid var(--border);background:transparent;
+  font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:600;
+  color:var(--muted);cursor:pointer;transition:all 0.13s;
+}
+.subj-tab:hover{border-color:var(--border2);color:var(--text)}
+.subj-tab.active{color:white;border-color:transparent}
+
+.qz-bar{height:3px;background:var(--s3);border-radius:99px;overflow:hidden;margin-bottom:1.5rem}
+.qz-fill{height:100%;border-radius:99px;transition:width 0.35s ease;
+  background:linear-gradient(90deg,var(--math),var(--lang))}
+
+.question-card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r);padding:2rem;
+  max-width:680px;margin-bottom:1rem;
+}
+.q-tag{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.65rem;font-weight:500;
+  color:var(--muted);letter-spacing:0.08em;
+  text-transform:uppercase;margin-bottom:0.8rem;
+}
+.q-text{font-size:1.05rem;font-weight:700;line-height:1.5;margin-bottom:1.6rem}
+.q-opts{display:grid;gap:0.6rem}
+
+.q-opt{
+  display:flex;align-items:center;gap:0.75rem;
+  padding:0.85rem 1rem;border-radius:var(--r2);
+  border:1.5px solid var(--border);
+  background:var(--s2);
+  font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:600;
+  color:var(--text);cursor:pointer;text-align:left;
+  transition:all 0.13s;
+}
+.q-opt:hover:not(:disabled){border-color:var(--border2);background:var(--s3)}
+.q-opt.correct{border-color:var(--sci);background:rgba(0,212,170,0.1);color:var(--sci)}
+.q-opt.wrong{border-color:var(--chem);background:rgba(244,63,94,0.1);color:var(--chem)}
+.q-opt:disabled{cursor:default}
+
+.opt-key{
+  width:24px;height:24px;border-radius:5px;
+  background:var(--s3);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:0.65rem;font-weight:500;
+  flex-shrink:0;transition:all 0.13s;
+}
+
+.q-explain{
+  margin-top:1rem;padding:0.9rem 1.1rem;
+  border-radius:var(--r2);font-size:0.84rem;line-height:1.6;
+  display:none;
+}
+.q-explain.show{display:block}
+.q-explain.ok{background:rgba(0,212,170,0.08);border:1px solid rgba(0,212,170,0.25);color:#6ee7d4}
+.q-explain.nope{background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.25);color:#fda4af}
+
+.quiz-result{
+  max-width:480px;margin:2rem auto;text-align:center;
+  display:none;padding:3rem 2rem;
+}
+.result-big{
+  font-family:'Instrument Serif',serif;
+  font-size:5rem;font-style:italic;line-height:1;
+  margin-bottom:0.5rem;
+}
+.result-label{font-size:1rem;color:var(--muted);margin-bottom:2rem}
+
+/* ── FLASHCARDS ── */
+.fc-wrap{max-width:600px;margin:0 auto}
+.fc-controls{display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:1.5rem;align-items:center}
+.fc-known-counter{
+  margin-left:auto;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.75rem;color:var(--muted);
+}
+
+.fc-scene{perspective:1200px;height:280px;cursor:pointer;margin-bottom:1.5rem}
+.fc-inner{
+  width:100%;height:100%;
+  transform-style:preserve-3d;
+  transition:transform 0.55s cubic-bezier(.4,0,.2,1);
+  position:relative;
+}
+.fc-scene.flip .fc-inner{transform:rotateY(180deg)}
+
+.fc-face{
+  position:absolute;inset:0;backface-visibility:hidden;
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:2rem;text-align:center;
+}
+.fc-face.back{
+  transform:rotateY(180deg);
+  background:var(--s2);
+  border-color:var(--border2);
+}
+.fc-hint{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.62rem;font-weight:500;
+  color:var(--dim);letter-spacing:0.1em;
+  text-transform:uppercase;margin-bottom:1rem;
+}
+.fc-q{font-size:1.15rem;font-weight:700;line-height:1.5}
+.fc-a{font-size:0.95rem;line-height:1.6;color:var(--text)}
+
+.fc-nav{display:flex;align-items:center;justify-content:center;gap:1rem;margin-bottom:1rem}
+.fc-count{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.78rem;color:var(--muted);min-width:56px;text-align:center;
+}
+.fc-rate{display:flex;gap:0.7rem;justify-content:center}
+
+/* ── PROGRESS VIEW ── */
+.prog-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-bottom:2rem}
+.prog-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:1.4rem}
+.prog-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.prog-card-name{font-weight:800;font-size:0.95rem}
+.prog-pct-label{font-family:'JetBrains Mono',monospace;font-size:0.85rem;font-weight:500}
+.prog-bar{height:8px;background:var(--s3);border-radius:99px;overflow:hidden;margin-bottom:0.5rem}
+.prog-fill{height:100%;border-radius:99px;transition:width 1s ease}
+.prog-detail{font-size:0.74rem;color:var(--muted)}
+
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0.8rem}
+.ach-card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r);padding:1.1rem;text-align:center;
+  transition:transform 0.18s,border-color 0.18s;
+}
+.ach-card:hover{transform:translateY(-2px)}
+.ach-card.locked{opacity:0.35;filter:grayscale(1)}
+.ach-card.unlocked{border-color:var(--border2)}
+.ach-emoji{font-size:1.8rem;margin-bottom:0.5rem}
+.ach-name{font-size:0.78rem;font-weight:800;margin-bottom:0.2rem}
+.ach-desc{font-size:0.68rem;color:var(--muted);line-height:1.4}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  padding:0.6rem 1.3rem;border-radius:var(--r2);border:none;
+  font-family:'Syne',sans-serif;font-size:0.82rem;font-weight:700;
+  cursor:pointer;transition:all 0.15s;
+}
+.btn-primary{
+  background:linear-gradient(135deg,#ff6b35,#a78bfa);color:white;
+}
+.btn-primary:hover{opacity:0.88;transform:translateY(-1px)}
+.btn-primary:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.btn-ghost{background:var(--s2);border:1px solid var(--border);color:var(--text)}
+.btn-ghost:hover{border-color:var(--border2);background:var(--s3)}
+.btn-sm{padding:0.4rem 0.9rem;font-size:0.76rem}
+.btn-green{background:rgba(0,212,170,0.15);border:1px solid rgba(0,212,170,0.3);color:var(--sci)}
+.btn-green:hover{background:rgba(0,212,170,0.25)}
+.btn-red{background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.25);color:var(--chem)}
+.btn-red:hover{background:rgba(244,63,94,0.2)}
+
+/* ── TOAST / XP POP ── */
+.toast{
+  position:fixed;bottom:1.5rem;right:1.5rem;
+  background:var(--s2);border:1px solid var(--border2);
+  border-radius:var(--r);padding:0.9rem 1.3rem;
+  font-size:0.82rem;font-weight:600;
+  box-shadow:0 12px 40px rgba(0,0,0,0.5);
+  transform:translateY(140%);transition:transform 0.3s ease;
+  z-index:9000;max-width:320px;
+}
+.toast.show{transform:translateY(0)}
+
+.xp-pop{
+  position:fixed;bottom:4rem;right:1.5rem;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.85rem;font-weight:500;
+  color:var(--xp);
+  background:rgba(251,191,36,0.1);
+  border:1px solid rgba(251,191,36,0.25);
+  border-radius:99px;padding:0.35rem 0.9rem;
+  pointer-events:none;opacity:0;z-index:9001;
+}
+.xp-pop.show{animation:popfly 1.6s ease forwards}
+@keyframes popfly{
+  0%{opacity:0;transform:translateY(0)}
+  15%{opacity:1}
+  85%{opacity:1}
+  100%{opacity:0;transform:translateY(-50px)}
+}
+
+/* divider */
+.divider{height:1px;background:var(--border);margin:2rem 0}
+
+@media(max-width:700px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .grid-5{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="wordmark">StudyForge</div>
+  <nav class="header-nav">
+    <button class="hnav-btn active" onclick="switchView('home',this)">Home</button>
+    <button class="hnav-btn" onclick="switchView('lessons',this)">Lessons</button>
+    <button class="hnav-btn" onclick="switchView('quiz',this)">Quiz</button>
+    <button class="hnav-btn" onclick="switchView('flashcards',this)">Flashcards</button>
+    <button class="hnav-btn" onclick="switchView('progress',this)">Progress</button>
+  </nav>
+  <div class="header-right">
+    <div class="xp-widget">
+      <span class="xp-icon">⚡</span>
+      <span class="xp-text" id="xpVal">0 XP</span>
+      <div class="xp-track"><div class="xp-fill" id="xpBar" style="width:0%"></div></div>
+    </div>
+    <div class="streak" id="streakEl">🔥 Day 1</div>
+    <div class="level-badge" id="lvlEl">Level 1</div>
+  </div>
+</header>
+
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-section">Navigate</div>
+  <button class="sb-btn active" onclick="switchView('home',this)"><span class="sb-icon">⊞</span>Dashboard</button>
+  <button class="sb-btn" onclick="switchView('lessons',this)"><span class="sb-icon">📘</span>Lessons</button>
+  <button class="sb-btn" onclick="switchView('quiz',this)"><span class="sb-icon">❓</span>Quiz</button>
+  <button class="sb-btn" onclick="switchView('flashcards',this)"><span class="sb-icon">🃏</span>Flashcards</button>
+  <button class="sb-btn" onclick="switchView('progress',this)"><span class="sb-icon">📈</span>Progress</button>
+
+  <div class="sb-section">Subjects</div>
+  <button class="sb-btn" onclick="jumpLesson('math')"><span class="sb-dot" style="background:var(--math)"></span>Math</button>
+  <button class="sb-btn" onclick="jumpLesson('sci')"><span class="sb-dot" style="background:var(--sci)"></span>Science</button>
+  <button class="sb-btn" onclick="jumpLesson('chem')"><span class="sb-dot" style="background:var(--chem)"></span>Chemistry</button>
+  <button class="sb-btn" onclick="jumpLesson('hist')"><span class="sb-dot" style="background:var(--hist)"></span>History</button>
+  <button class="sb-btn" onclick="jumpLesson('lang')"><span class="sb-dot" style="background:var(--lang)"></span>Language</button>
+
+  <div class="sb-progress">
+    <div class="sb-subj">
+      <span class="sb-subj-name">Math</span>
+      <div class="sb-subj-bar"><div class="sb-subj-fill" id="sbMath" style="width:0%;background:var(--math)"></div></div>
+      <span class="sb-subj-pct" id="sbMathP">0%</span>
+    </div>
+    <div class="sb-subj">
+      <span class="sb-subj-name">Sci</span>
+      <div class="sb-subj-bar"><div class="sb-subj-fill" id="sbSci" style="width:0%;background:var(--sci)"></div></div>
+      <span class="sb-subj-pct" id="sbSciP">0%</span>
+    </div>
+    <div class="sb-subj">
+      <span class="sb-subj-name">Chem</span>
+      <div class="sb-subj-bar"><div class="sb-subj-fill" id="sbChem" style="width:0%;background:var(--chem)"></div></div>
+      <span class="sb-subj-pct" id="sbChemP">0%</span>
+    </div>
+    <div class="sb-subj">
+      <span class="sb-subj-name">Hist</span>
+      <div class="sb-subj-bar"><div class="sb-subj-fill" id="sbHist" style="width:0%;background:var(--hist)"></div></div>
+      <span class="sb-subj-pct" id="sbHistP">0%</span>
+    </div>
+    <div class="sb-subj">
+      <span class="sb-subj-name">Lang</span>
+      <div class="sb-subj-bar"><div class="sb-subj-fill" id="sbLang" style="width:0%;background:var(--lang)"></div></div>
+      <span class="sb-subj-pct" id="sbLangP">0%</span>
+    </div>
+  </div>
+</aside>
+
+<main>
+
+<!-- ── HOME ── -->
+<div class="view active" id="view-home">
+  <div class="page-title">Welcome back, Scholar.</div>
+  <p class="page-sub">Your personalized middle & high school learning dashboard — 5 subjects, built for you.</p>
+
+  <div class="grid-3" style="margin-bottom:1.5rem">
+    <div class="card stat-card">
+      <div class="stat-num" id="st-xp" style="background:linear-gradient(135deg,#ff6b35,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">0</div>
+      <div class="stat-label">Total XP</div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-num" id="st-quiz" style="color:var(--sci)">0</div>
+      <div class="stat-label">Quizzes Done</div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-num" id="st-acc" style="color:var(--hist)">—</div>
+      <div class="stat-label">Quiz Accuracy</div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-num" id="st-lessons" style="color:var(--lang)">0</div>
+      <div class="stat-label">Lessons Read</div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-num" id="st-fc" style="color:var(--chem)">0</div>
+      <div class="stat-label">Cards Mastered</div>
+    </div>
+  </div>
+
+  <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--dim);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.8rem">Choose a Subject</div>
+  <div class="grid-3" style="margin-bottom:2rem">
+
+    <div class="subj-card card" onclick="jumpLesson('math')">
+      <div class="subj-card-glow" style="background:var(--math);filter:blur(25px)"></div>
+      <div class="subj-card-icon">📐</div>
+      <div class="subj-card-name">Mathematics</div>
+      <div class="subj-card-desc">Algebra, geometry, statistics, functions, and problem solving for grades 7–12.</div>
+      <span class="subj-tag" style="background:var(--math-bg);color:var(--math)">8 lessons · 10 quiz Qs</span>
+      <div class="subj-prog-row">
+        <div class="subj-prog-bar"><div class="subj-prog-fill" id="hcMath" style="width:0%;background:var(--math)"></div></div>
+        <span class="subj-prog-pct" id="hcMathP">0%</span>
+      </div>
+    </div>
+
+    <div class="subj-card card" onclick="jumpLesson('sci')">
+      <div class="subj-card-glow" style="background:var(--sci);filter:blur(25px)"></div>
+      <div class="subj-card-icon">🔭</div>
+      <div class="subj-card-name">Science</div>
+      <div class="subj-card-desc">Biology, physics, earth science, and space — the natural world explained.</div>
+      <span class="subj-tag" style="background:var(--sci-bg);color:var(--sci)">8 lessons · 10 quiz Qs</span>
+      <div class="subj-prog-row">
+        <div class="subj-prog-bar"><div class="subj-prog-fill" id="hcSci" style="width:0%;background:var(--sci)"></div></div>
+        <span class="subj-prog-pct" id="hcSciP">0%</span>
+      </div>
+    </div>
+
+    <div class="subj-card card" onclick="jumpLesson('chem')">
+      <div class="subj-card-glow" style="background:var(--chem);filter:blur(25px)"></div>
+      <div class="subj-card-icon">⚗️</div>
+      <div class="subj-card-name">Chemistry</div>
+      <div class="subj-card-desc">Atoms, elements, reactions, the periodic table, and chemical bonding.</div>
+      <span class="subj-tag" style="background:var(--chem-bg);color:var(--chem)">8 lessons · 10 quiz Qs</span>
+      <div class="subj-prog-row">
+        <div class="subj-prog-bar"><div class="subj-prog-fill" id="hcChem" style="width:0%;background:var(--chem)"></div></div>
+        <span class="subj-prog-pct" id="hcChemP">0%</span>
+      </div>
+    </div>
+
+    <div class="subj-card card" onclick="jumpLesson('hist')">
+      <div class="subj-card-glow" style="background:var(--hist);filter:blur(25px)"></div>
+      <div class="subj-card-icon">🗺️</div>
+      <div class="subj-card-name">History & Geography</div>
+      <div class="subj-card-desc">World civilizations, major events, geography, and global cultures.</div>
+      <span class="subj-tag" style="background:var(--hist-bg);color:var(--hist)">8 lessons · 10 quiz Qs</span>
+      <div class="subj-prog-row">
+        <div class="subj-prog-bar"><div class="subj-prog-fill" id="hcHist" style="width:0%;background:var(--hist)"></div></div>
+        <span class="subj-prog-pct" id="hcHistP">0%</span>
+      </div>
+    </div>
+
+    <div class="subj-card card" onclick="jumpLesson('lang')">
+      <div class="subj-card-glow" style="background:var(--lang);filter:blur(25px)"></div>
+      <div class="subj-card-icon">✍️</div>
+      <div class="subj-card-name">Language & Literature</div>
+      <div class="subj-card-desc">Grammar, literary devices, writing skills, poetry, and comprehension.</div>
+      <span class="subj-tag" style="background:var(--lang-bg);color:var(--lang)">8 lessons · 10 quiz Qs</span>
+      <div class="subj-prog-row">
+        <div class="subj-prog-bar"><div class="subj-prog-fill" id="hcLang" style="width:0%;background:var(--lang)"></div></div>
+        <span class="subj-prog-pct" id="hcLangP">0%</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="display:flex;gap:0.8rem;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="switchView('quiz',null);startQuiz()">⚡ Start Quick Quiz</button>
+    <button class="btn btn-ghost" onclick="switchView('flashcards',null)">🃏 Study Flashcards</button>
+    <button class="btn btn-ghost" onclick="switchView('progress',null)">📈 View Progress</button>
+  </div>
+</div>
+
+<!-- ── LESSONS ── -->
+<div class="view" id="view-lessons">
+  <div class="page-title">Lessons</div>
+  <p class="page-sub">Click any lesson to read the full explanation. Mark complete to earn XP.</p>
+
+  <div class="subject-tabs" style="margin-bottom:1.5rem">
+    <button class="subj-tab active" style="background:var(--math);border-color:var(--math)" data-s="math" onclick="selectLessonSubject(this)">📐 Math</button>
+    <button class="subj-tab" data-s="sci" onclick="selectLessonSubject(this)">🔭 Science</button>
+    <button class="subj-tab" data-s="chem" onclick="selectLessonSubject(this)">⚗️ Chemistry</button>
+    <button class="subj-tab" data-s="hist" onclick="selectLessonSubject(this)">🗺️ History</button>
+    <button class="subj-tab" data-s="lang" onclick="selectLessonSubject(this)">✍️ Language</button>
+  </div>
+
+  <div class="lesson-grid" id="lessonList"></div>
+</div>
+
+<!-- ── QUIZ ── -->
+<div class="view" id="view-quiz">
+  <div class="page-title">Quiz Mode</div>
+  <div class="quiz-top">
+    <div class="subject-tabs" id="quizTabs">
+      <button class="subj-tab active" data-s="math" onclick="selectQuizSubject(this)">📐 Math</button>
+      <button class="subj-tab" data-s="sci" onclick="selectQuizSubject(this)">🔭 Science</button>
+      <button class="subj-tab" data-s="chem" onclick="selectQuizSubject(this)">⚗️ Chemistry</button>
+      <button class="subj-tab" data-s="hist" onclick="selectQuizSubject(this)">🗺️ History</button>
+      <button class="subj-tab" data-s="lang" onclick="selectQuizSubject(this)">✍️ Language</button>
+    </div>
+    <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="startQuiz()">New Quiz ↻</button>
+  </div>
+  <div class="qz-bar"><div class="qz-fill" id="qzBar" style="width:0%"></div></div>
+  <div id="quizArea"></div>
+  <div class="quiz-result" id="quizResult">
+    <div class="result-big" id="resScore">—</div>
+    <div class="result-label" id="resMsg"></div>
+    <div style="display:flex;gap:0.8rem;justify-content:center">
+      <button class="btn btn-primary" onclick="startQuiz()">Try Again</button>
+      <button class="btn btn-ghost" onclick="switchView('home',null)">Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── FLASHCARDS ── -->
+<div class="view" id="view-flashcards">
+  <div class="page-title">Flashcards</div>
+  <p class="page-sub">Tap a card to flip it. Mark what you know to track mastery.</p>
+  <div class="fc-wrap">
+    <div class="fc-controls">
+      <button class="subj-tab active" data-s="math" onclick="selectFCSubj(this)">📐 Math</button>
+      <button class="subj-tab" data-s="sci" onclick="selectFCSubj(this)">🔭 Science</button>
+      <button class="subj-tab" data-s="chem" onclick="selectFCSubj(this)">⚗️ Chem</button>
+      <button class="subj-tab" data-s="hist" onclick="selectFCSubj(this)">🗺️ History</button>
+      <button class="subj-tab" data-s="lang" onclick="selectFCSubj(this)">✍️ Language</button>
+      <span class="fc-known-counter" id="fcKnownLabel">Known: 0/0</span>
+    </div>
+    <div class="fc-scene" id="fcScene" onclick="flipFC()">
+      <div class="fc-inner" id="fcInner">
+        <div class="fc-face front">
+          <div class="fc-hint">Tap to flip</div>
+          <div class="fc-q" id="fcQ">—</div>
+        </div>
+        <div class="fc-face back">
+          <div class="fc-hint">Answer</div>
+          <div class="fc-a" id="fcA">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-nav">
+      <button class="btn btn-ghost btn-sm" onclick="fcPrev()">← Prev</button>
+      <span class="fc-count" id="fcCount">1 / 8</span>
+      <button class="btn btn-ghost btn-sm" onclick="fcNext()">Next →</button>
+    </div>
+    <div class="fc-rate">
+      <button class="btn btn-green btn-sm" onclick="fcKnow()">✓ I Know This</button>
+      <button class="btn btn-red btn-sm" onclick="fcNext()">↻ Still Learning</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── PROGRESS ── -->
+<div class="view" id="view-progress">
+  <div class="page-title">Your Progress</div>
+  <p class="page-sub">Track quiz accuracy, lessons completed, and achievements unlocked.</p>
+
+  <div class="prog-cards" id="progCards"></div>
+  <div class="divider"></div>
+  <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--dim);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1rem">🏆 Achievements</div>
+  <div class="ach-grid" id="achGrid"></div>
+</div>
+
+</main>
+</div>
+
+<!-- LESSON MODAL -->
+<div class="lesson-modal" id="lessonModal" onclick="closeLessonIfBg(event)">
+  <div class="lesson-pane" id="lessonPane">
+    <h2 id="lpTitle">—</h2>
+    <div class="lp-meta" id="lpMeta">—</div>
+    <div class="lp-body" id="lpBody"></div>
+    <div class="lp-actions">
+      <button class="btn btn-primary" id="lpComplete" onclick="completeLesson()">✓ Mark Complete (+20 XP)</button>
+      <button class="btn btn-ghost" onclick="closeLesson()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="xp-pop" id="xpPop"></div>
+
+<script>
+// ════════ DATA ════════
+
+const SUBJECTS = {
+  math: { name:'Mathematics', icon:'📐', color:'var(--math)', bg:'var(--math-bg)' },
+  sci:  { name:'Science',     icon:'🔭', color:'var(--sci)',  bg:'var(--sci-bg)' },
+  chem: { name:'Chemistry',   icon:'⚗️', color:'var(--chem)', bg:'var(--chem-bg)' },
+  hist: { name:'History',     icon:'🗺️', color:'var(--hist)', bg:'var(--hist-bg)' },
+  lang: { name:'Language',    icon:'✍️', color:'var(--lang)', bg:'var(--lang-bg)' },
+};
+
+// ── LESSONS ──
+const LESSONS = {
+  math:[
+    { title:'Linear Equations', tag:'Algebra', body:`
+      <h3>What is a Linear Equation?</h3>
+      <p>A linear equation is an equation where the highest power of the variable is 1. They produce straight lines on a graph. The standard form is:</p>
+      <div class="formula">ax + b = c</div>
+      <h3>Solving for x</h3>
+      <p>To solve, we isolate the variable using inverse operations — the goal is to get x alone on one side.</p>
+      <ul>
+        <li>Add/subtract to move constants to the other side</li>
+        <li>Multiply/divide to remove coefficients</li>
+      </ul>
+      <div class="callout orange">Example: Solve 3x + 5 = 20<br>→ 3x = 15 → x = 5 ✓</div>
+      <h3>Slope-Intercept Form</h3>
+      <p>When graphing, we often write linear equations as y = mx + b, where m is the slope and b is the y-intercept.</p>
+      <div class="formula">y = mx + b</div>
+      <p>A slope of 2 means the line rises 2 units for every 1 unit it moves right.</p>` },
+    { title:'Quadratic Equations', tag:'Algebra', body:`
+      <h3>Quadratics Defined</h3>
+      <p>A quadratic equation contains a variable squared (x²). It always forms a parabola when graphed. Standard form:</p>
+      <div class="formula">ax² + bx + c = 0</div>
+      <h3>The Quadratic Formula</h3>
+      <p>The most powerful method to find solutions (roots) of any quadratic:</p>
+      <div class="formula">x = (−b ± √(b²−4ac)) / 2a</div>
+      <div class="callout orange">The expression b²−4ac is called the discriminant. If it's positive: 2 solutions. Zero: 1 solution. Negative: no real solutions.</div>
+      <h3>Factoring Method</h3>
+      <p>For simpler quadratics, factoring is faster. Example: x² + 5x + 6 = 0 factors into (x+2)(x+3) = 0, giving x = −2 or x = −3.</p>` },
+    { title:'Geometry: Triangles', tag:'Geometry', body:`
+      <h3>Triangle Types</h3>
+      <p>Triangles are classified by their sides (equilateral, isosceles, scalene) and angles (acute, right, obtuse).</p>
+      <h3>The Pythagorean Theorem</h3>
+      <p>For any right triangle with legs a, b and hypotenuse c:</p>
+      <div class="formula">a² + b² = c²</div>
+      <div class="callout orange">Example: legs 3 and 4 → hypotenuse = √(9+16) = √25 = 5. The 3-4-5 triangle is the most famous Pythagorean triple!</div>
+      <h3>Area & Perimeter</h3>
+      <p>Area = ½ × base × height. Perimeter = sum of all three sides. Always label your units!</p>
+      <h3>Similarity & Congruence</h3>
+      <p>Similar triangles have equal angles but different sizes. Congruent triangles are identical in size and shape (SSS, SAS, ASA are congruence rules).</p>` },
+    { title:'Functions & Graphs', tag:'Functions', body:`
+      <h3>What is a Function?</h3>
+      <p>A function maps each input (x) to exactly one output (y). Written as f(x). Think of it as a machine: you put in a number, you get one number out.</p>
+      <div class="formula">f(x) = 2x + 3</div>
+      <h3>Domain and Range</h3>
+      <p>Domain: all allowed inputs. Range: all possible outputs. For f(x) = √x, the domain is x ≥ 0 (can't square-root a negative).</p>
+      <h3>Key Function Families</h3>
+      <ul>
+        <li>Linear: f(x) = mx + b → straight line</li>
+        <li>Quadratic: f(x) = ax² + bx + c → parabola</li>
+        <li>Exponential: f(x) = aˣ → rapid growth/decay</li>
+        <li>Absolute value: f(x) = |x| → V-shape</li>
+      </ul>
+      <div class="callout orange">The vertical line test: a graph is a function if no vertical line crosses it more than once.</div>` },
+    { title:'Statistics & Probability', tag:'Statistics', body:`
+      <h3>Measures of Central Tendency</h3>
+      <ul>
+        <li><strong>Mean:</strong> sum ÷ count (the average)</li>
+        <li><strong>Median:</strong> the middle value when ordered</li>
+        <li><strong>Mode:</strong> the most frequently occurring value</li>
+      </ul>
+      <div class="callout orange">Example dataset: 4, 7, 7, 9, 13 → Mean = 8, Median = 7, Mode = 7</div>
+      <h3>Probability Basics</h3>
+      <div class="formula">P(event) = favorable outcomes / total outcomes</div>
+      <p>Probability ranges from 0 (impossible) to 1 (certain). P(heads on a fair coin) = 1/2 = 0.5 = 50%.</p>
+      <h3>Independent vs. Dependent Events</h3>
+      <p>If rolling two dice, each roll is independent — one doesn't affect the other. P(both 6) = 1/6 × 1/6 = 1/36.</p>` },
+    { title:'Exponents & Logarithms', tag:'Algebra', body:`
+      <h3>Laws of Exponents</h3>
+      <ul>
+        <li>a^m × a^n = a^(m+n)</li>
+        <li>a^m ÷ a^n = a^(m−n)</li>
+        <li>(a^m)^n = a^(m×n)</li>
+        <li>a⁰ = 1 (for any a ≠ 0)</li>
+      </ul>
+      <h3>Logarithms</h3>
+      <p>A logarithm is the inverse of an exponent. log₂(8) = 3 because 2³ = 8.</p>
+      <div class="formula">log_b(x) = y ↔ b^y = x</div>
+      <div class="callout orange">The common log (log base 10) and natural log (ln, base e ≈ 2.718) are the most used in science and engineering.</div>` },
+    { title:'Systems of Equations', tag:'Algebra', body:`
+      <h3>What is a System?</h3>
+      <p>Two or more equations with the same variables. The solution is the point where they intersect on a graph.</p>
+      <h3>Substitution Method</h3>
+      <p>Solve one equation for a variable, substitute into the other. Example: y = 2x and x + y = 9 → x + 2x = 9 → x = 3, y = 6.</p>
+      <h3>Elimination Method</h3>
+      <p>Add or subtract equations to eliminate one variable. Multiply equations by constants if needed to align coefficients.</p>
+      <div class="callout orange">A system can have: one solution (lines cross), no solution (parallel lines), or infinite solutions (same line).</div>` },
+    { title:'Circles & Pi', tag:'Geometry', body:`
+      <h3>Key Circle Formulas</h3>
+      <div class="formula">Circumference = 2πr &nbsp;|&nbsp; Area = πr²</div>
+      <p>Where r is the radius and π ≈ 3.14159...</p>
+      <h3>What is Pi?</h3>
+      <p>Pi (π) is the ratio of any circle's circumference to its diameter. It's irrational — it goes on forever without repeating.</p>
+      <h3>Parts of a Circle</h3>
+      <ul>
+        <li>Radius (r): center to edge</li>
+        <li>Diameter (d = 2r): across the center</li>
+        <li>Chord: a line segment with both endpoints on the circle</li>
+        <li>Arc: a portion of the circle's edge</li>
+        <li>Sector: a "pie slice" of the circle</li>
+      </ul>
+      <div class="callout orange">A circle has 360°. A semicircle = 180°. A quarter circle = 90°.</div>` },
+  ],
+  sci:[
+    { title:'Cell Biology', tag:'Biology', body:`
+      <h3>The Cell: Basic Unit of Life</h3>
+      <p>All living things are made of cells. There are two main types: prokaryotic (no nucleus, like bacteria) and eukaryotic (with nucleus, like animal and plant cells).</p>
+      <h3>Key Organelles</h3>
+      <ul>
+        <li><strong>Nucleus:</strong> "control center" — contains DNA</li>
+        <li><strong>Mitochondria:</strong> produce ATP energy via respiration</li>
+        <li><strong>Ribosome:</strong> build proteins from amino acids</li>
+        <li><strong>Cell membrane:</strong> controls what enters/exits</li>
+        <li><strong>Chloroplast:</strong> in plant cells — runs photosynthesis</li>
+        <li><strong>Vacuole:</strong> storage; large in plants</li>
+      </ul>
+      <div class="callout teal">Plant cells also have a rigid cell wall and chloroplasts — animal cells don't.</div>` },
+    { title:'Photosynthesis', tag:'Biology', body:`
+      <h3>The Process</h3>
+      <p>Photosynthesis converts light energy into chemical energy (glucose). It occurs in chloroplasts in plant cells.</p>
+      <div class="formula">6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂</div>
+      <p>In plain English: plants take in carbon dioxide and water, use sunlight, and produce glucose (food) and oxygen.</p>
+      <h3>Two Stages</h3>
+      <ul>
+        <li><strong>Light reactions:</strong> in the thylakoid membrane — capture light, produce ATP and NADPH</li>
+        <li><strong>Calvin cycle:</strong> in the stroma — uses ATP to build glucose from CO₂</li>
+      </ul>
+      <div class="callout teal">Photosynthesis is why nearly all food on Earth exists — plants form the base of almost every food chain.</div>` },
+    { title:"Newton's Laws of Motion", tag:'Physics', body:`
+      <h3>First Law: Inertia</h3>
+      <p>An object at rest stays at rest, and an object in motion stays in motion, unless acted on by an unbalanced force. Objects resist changes to their motion.</p>
+      <h3>Second Law: F = ma</h3>
+      <div class="formula">Force = mass × acceleration</div>
+      <p>If you push harder (more force) or if an object is lighter (less mass), it accelerates more. A 2 kg object pushed with 10 N accelerates at 5 m/s².</p>
+      <h3>Third Law: Action-Reaction</h3>
+      <p>For every action, there is an equal and opposite reaction. When you push against a wall, the wall pushes back on you with the same force.</p>
+      <div class="callout teal">Rockets work because of the third law — gas pushed backward forces the rocket forward.</div>` },
+    { title:'DNA & Genetics', tag:'Biology', body:`
+      <h3>DNA Structure</h3>
+      <p>DNA (deoxyribonucleic acid) is a double helix made of nucleotides. Each nucleotide has a sugar, phosphate, and one of 4 bases: Adenine, Thymine, Guanine, Cytosine.</p>
+      <div class="callout teal">Base pairing rule: A always pairs with T, and G always pairs with C.</div>
+      <h3>Genes & Chromosomes</h3>
+      <p>A gene is a segment of DNA that codes for a protein. Humans have ~20,000 genes packed into 23 pairs of chromosomes in each cell's nucleus.</p>
+      <h3>Mendel's Inheritance</h3>
+      <p>Gregor Mendel discovered dominant and recessive traits using pea plants. Dominant alleles (B) mask recessive alleles (b). BB and Bb show dominant traits; only bb shows recessive.</p>` },
+    { title:'Waves & Sound', tag:'Physics', body:`
+      <h3>Types of Waves</h3>
+      <ul>
+        <li><strong>Transverse:</strong> particles move perpendicular to wave direction (light waves)</li>
+        <li><strong>Longitudinal:</strong> particles move parallel to wave direction (sound waves)</li>
+      </ul>
+      <h3>Wave Properties</h3>
+      <div class="formula">Speed = frequency × wavelength</div>
+      <p>Frequency = number of waves per second (Hz). Wavelength = distance between peaks. Amplitude = height of the wave (relates to loudness or brightness).</p>
+      <h3>Sound</h3>
+      <p>Sound is a longitudinal wave that needs a medium to travel. It travels at ~343 m/s in air, faster in liquids and solids. A vacuum is silent — no medium, no sound.</p>
+      <div class="callout teal">The Doppler Effect: a moving sound source sounds higher pitched when approaching and lower when moving away (think of a passing ambulance).</div>` },
+    { title:'Ecosystems & Food Webs', tag:'Biology', body:`
+      <h3>Ecosystem Levels</h3>
+      <p>Individual → Population → Community → Ecosystem → Biosphere. Ecosystems include both living (biotic) and non-living (abiotic) components.</p>
+      <h3>Energy Flow</h3>
+      <p>Energy flows from producers → primary consumers → secondary consumers → tertiary consumers. Only ~10% of energy passes to the next level — the rest is lost as heat.</p>
+      <div class="formula">Producers → Herbivores → Carnivores → Apex Predators</div>
+      <h3>Nutrient Cycles</h3>
+      <p>Carbon, nitrogen, and water cycle through ecosystems. Decomposers (bacteria, fungi) break down dead matter and return nutrients to the soil.</p>
+      <div class="callout teal">Removing one species can collapse an entire food web — this is why biodiversity matters.</div>` },
+    { title:'The Solar System', tag:'Earth & Space', body:`
+      <h3>Our Solar System</h3>
+      <p>The solar system formed ~4.6 billion years ago from a collapsing cloud of gas and dust. It contains the Sun, 8 planets, moons, asteroids, comets, and dwarf planets.</p>
+      <h3>The 8 Planets (in order)</h3>
+      <p>Mercury, Venus, Earth, Mars (inner rocky) | Jupiter, Saturn, Uranus, Neptune (outer gas/ice giants)</p>
+      <div class="callout teal">Mnemonic: "My Very Energetic Mother Just Served Us Nachos"</div>
+      <h3>Gravity & Orbits</h3>
+      <p>The sun's gravity keeps planets in elliptical orbits (not perfect circles). The closer a planet, the faster it orbits — Mercury orbits in just 88 Earth days!</p>
+      <p>A light year is the distance light travels in one year (~9.46 trillion km). Our nearest star, Proxima Centauri, is 4.24 light years away.</p>` },
+    { title:'Human Body Systems', tag:'Biology', body:`
+      <h3>11 Major Systems</h3>
+      <ul>
+        <li><strong>Skeletal:</strong> 206 bones, provides structure and protects organs</li>
+        <li><strong>Muscular:</strong> ~600 muscles enable movement</li>
+        <li><strong>Circulatory:</strong> heart pumps blood through ~100,000 km of vessels</li>
+        <li><strong>Respiratory:</strong> lungs exchange O₂ and CO₂</li>
+        <li><strong>Nervous:</strong> brain + spinal cord + nerves control everything</li>
+        <li><strong>Digestive:</strong> breaks food into nutrients (6-9 meter long tract!)</li>
+        <li><strong>Immune:</strong> defends against pathogens</li>
+      </ul>
+      <div class="callout teal">The heart beats ~100,000 times per day — about 3 billion times in a lifetime. It never rests between beats!</div>` },
+  ],
+  chem:[
+    { title:'Atoms & Atomic Structure', tag:'Fundamentals', body:`
+      <h3>What is an Atom?</h3>
+      <p>Atoms are the smallest particles that retain the properties of an element. Everything you can touch is made of atoms. They're incredibly tiny — a million atoms side by side would be as wide as a human hair.</p>
+      <h3>Subatomic Particles</h3>
+      <ul>
+        <li><strong>Protons (+):</strong> in the nucleus; determine the element</li>
+        <li><strong>Neutrons (0):</strong> in the nucleus; add mass, stabilize the nucleus</li>
+        <li><strong>Electrons (−):</strong> orbit the nucleus in shells/energy levels</li>
+      </ul>
+      <div class="formula">Atomic number = number of protons</div>
+      <div class="callout red">Isotopes are atoms of the same element with different numbers of neutrons. Carbon-12 and Carbon-14 are both carbon, just different masses.</div>` },
+    { title:'The Periodic Table', tag:'Fundamentals', body:`
+      <h3>Organization</h3>
+      <p>The periodic table arranges all 118 known elements by atomic number (proton count). Elements in the same column (group) share similar chemical properties.</p>
+      <h3>Key Regions</h3>
+      <ul>
+        <li><strong>Metals (left & center):</strong> shiny, conduct electricity, malleable</li>
+        <li><strong>Nonmetals (top right):</strong> poor conductors, often gases</li>
+        <li><strong>Metalloids (staircase):</strong> have properties of both</li>
+        <li><strong>Noble gases (far right):</strong> unreactive, full outer shells</li>
+      </ul>
+      <div class="callout red">Periods (rows) go left to right. Groups (columns) go top to bottom. Going down a group, atoms get larger because they have more electron shells.</div>
+      <h3>Reading an Element Box</h3>
+      <p>Each box shows the element symbol, atomic number (protons), and atomic mass (protons + neutrons average).</p>` },
+    { title:'Chemical Bonding', tag:'Bonding', body:`
+      <h3>Why Do Atoms Bond?</h3>
+      <p>Atoms bond to achieve a full outer electron shell (usually 8 electrons — the octet rule). This makes them more stable.</p>
+      <h3>Ionic Bonds</h3>
+      <p>One atom transfers electrons to another. This creates oppositely charged ions that attract each other. Common in metal + nonmetal compounds (e.g., NaCl — table salt). Na gives an electron to Cl, forming Na⁺ and Cl⁻.</p>
+      <h3>Covalent Bonds</h3>
+      <p>Atoms share electrons. Common in nonmetal + nonmetal (e.g., H₂O, CO₂). Can be single (1 pair), double (2 pairs), or triple (3 pairs) bonds.</p>
+      <div class="callout red">Polar covalent bonds occur when electrons are shared unequally — water (H₂O) is polar, which is why it's such an amazing solvent.</div>` },
+    { title:'Chemical Reactions', tag:'Reactions', body:`
+      <h3>What is a Chemical Reaction?</h3>
+      <p>A process that changes substances into new substances by breaking and forming chemical bonds. Reactants → Products.</p>
+      <div class="formula">2H₂ + O₂ → 2H₂O</div>
+      <h3>Types of Reactions</h3>
+      <ul>
+        <li><strong>Synthesis:</strong> A + B → AB (combine)</li>
+        <li><strong>Decomposition:</strong> AB → A + B (break apart)</li>
+        <li><strong>Combustion:</strong> fuel + O₂ → CO₂ + H₂O + heat</li>
+        <li><strong>Single replacement:</strong> A + BC → AC + B</li>
+        <li><strong>Double replacement:</strong> AB + CD → AD + CB</li>
+      </ul>
+      <div class="callout red">Law of Conservation of Mass: atoms are never created or destroyed in a reaction — that's why we balance equations.</div>` },
+    { title:'Acids, Bases & pH', tag:'Solutions', body:`
+      <h3>The pH Scale</h3>
+      <p>pH measures how acidic or basic a solution is. Scale goes from 0–14. pH 7 is neutral (pure water). Below 7 is acidic; above 7 is basic (alkaline).</p>
+      <div class="formula">0 ←Acid— 7 (Neutral) —Base→ 14</div>
+      <h3>Acids</h3>
+      <p>Donate H⁺ ions in solution. Examples: HCl (stomach acid, pH ~2), citric acid in lemons (pH ~2), vinegar (pH ~3).</p>
+      <h3>Bases</h3>
+      <p>Accept H⁺ ions (or donate OH⁻). Examples: baking soda (pH ~9), bleach (pH ~13), ammonia (pH ~11).</p>
+      <div class="callout red">Neutralization: acid + base → salt + water. This is how antacids work — they neutralize excess stomach acid.</div>` },
+    { title:'States of Matter', tag:'Physical Chemistry', body:`
+      <h3>The Four States</h3>
+      <ul>
+        <li><strong>Solid:</strong> fixed shape & volume; particles vibrate in place</li>
+        <li><strong>Liquid:</strong> fixed volume, flexible shape; particles slide past each other</li>
+        <li><strong>Gas:</strong> no fixed shape or volume; particles move freely and fast</li>
+        <li><strong>Plasma:</strong> high-energy ionized gas (stars, lightning, neon signs)</li>
+      </ul>
+      <h3>Phase Changes</h3>
+      <p>Melting (solid→liquid), Freezing (liquid→solid), Evaporation (liquid→gas), Condensation (gas→liquid), Sublimation (solid→gas, like dry ice), Deposition (gas→solid).</p>
+      <div class="callout red">Phase changes require energy input (endothermic) or release energy (exothermic). Melting ice absorbs heat from its surroundings — that's why it cools your drink.</div>` },
+    { title:'The Mole & Stoichiometry', tag:'Quantitative Chem', body:`
+      <h3>What is a Mole?</h3>
+      <p>A mole is a counting unit for atoms and molecules — like a dozen, but much larger.</p>
+      <div class="formula">1 mole = 6.022 × 10²³ particles (Avogadro's number)</div>
+      <p>This giant number is needed because atoms are so tiny. One mole of water molecules (18g) is just a small cup of water.</p>
+      <h3>Molar Mass</h3>
+      <p>The mass of one mole of a substance in grams. For H₂O: H=1, H=1, O=16 → molar mass = 18 g/mol.</p>
+      <div class="callout red">Stoichiometry uses balanced equations and mole ratios to calculate how much of each substance is needed or produced in a reaction.</div>` },
+    { title:'Organic Chemistry Basics', tag:'Organic', body:`
+      <h3>Carbon: The Backbone of Life</h3>
+      <p>Organic chemistry studies carbon compounds. Carbon is unique — it can form 4 bonds and chain together into millions of different structures.</p>
+      <h3>Hydrocarbons</h3>
+      <p>Compounds made only of C and H. Methane (CH₄), ethane (C₂H₆), propane (C₃H₈) are simple alkanes. Alkenes have double bonds; alkynes have triple bonds.</p>
+      <h3>Functional Groups</h3>
+      <ul>
+        <li>−OH (hydroxyl): alcohols (e.g., ethanol)</li>
+        <li>−COOH (carboxyl): organic acids (e.g., acetic acid)</li>
+        <li>−NH₂ (amino): amino acids (building blocks of proteins)</li>
+      </ul>
+      <div class="callout red">All four macromolecules of life — carbohydrates, proteins, lipids, and nucleic acids — are organic molecules built around carbon.</div>` },
+  ],
+  hist:[
+    { title:'Ancient Civilizations', tag:'Ancient History', body:`
+      <h3>The First Civilizations</h3>
+      <p>Around 3500–3000 BCE, the first complex societies arose in river valleys: Mesopotamia (Tigris-Euphrates), Egypt (Nile), Indus Valley (Indus River), and China (Yellow River). River valleys provided fertile soil and water for agriculture.</p>
+      <h3>Mesopotamia</h3>
+      <p>The Sumerians invented writing (cuneiform ~3400 BCE), the wheel, and the 60-second minute. The Code of Hammurabi (1754 BCE) was one of the first written legal codes.</p>
+      <h3>Ancient Egypt</h3>
+      <p>Egyptian civilization lasted over 3,000 years. Pharaohs were god-kings who commanded the building of pyramids as tombs. The Great Pyramid of Giza (2560 BCE) is the only surviving ancient wonder.</p>
+      <div class="callout" style="background:var(--hist-bg);border-color:var(--hist)">Hieroglyphics were decoded in 1822 using the Rosetta Stone — a decree written in three scripts found by Napoleon's army in Egypt.</div>` },
+    { title:'The Roman Empire', tag:'Classical Period', body:`
+      <h3>Rise of Rome</h3>
+      <p>Rome grew from a small city-state (founded ~753 BCE) to the dominant Mediterranean power. The Roman Republic (509–27 BCE) was governed by elected senators before Julius Caesar's dictatorship transformed it into an empire.</p>
+      <h3>At Its Peak</h3>
+      <p>At its height (117 CE under Emperor Trajan), the Roman Empire covered 5 million km² — from Britain to Mesopotamia — and held 70 million people.</p>
+      <h3>Roman Contributions</h3>
+      <ul>
+        <li>Roman law: foundation of Western legal systems</li>
+        <li>Latin: ancestor of French, Spanish, Italian, Portuguese, Romanian</li>
+        <li>Architecture: concrete, arches, aqueducts, roads</li>
+        <li>The Julian calendar → basis for our Gregorian calendar</li>
+      </ul>
+      <div class="callout" style="background:var(--hist-bg);border-color:var(--hist)">The Western Roman Empire fell in 476 CE when the last emperor, Romulus Augustulus, was deposed by Germanic leader Odoacer — a turning point historians use to mark the start of the Middle Ages.</div>` },
+    { title:'The Middle Ages', tag:'Medieval', body:`
+      <h3>Overview (500–1500 CE)</h3>
+      <p>After Rome's fall, Europe fragmented into smaller kingdoms. The Catholic Church became the dominant unifying institution, and feudalism — a hierarchy of kings, nobles, knights, and peasants — structured society.</p>
+      <h3>The Feudal System</h3>
+      <p>King → Nobles/Lords → Knights → Serfs (peasants tied to the land). Lords provided land (fiefs) in exchange for military service and taxes.</p>
+      <h3>The Crusades (1095–1291)</h3>
+      <p>A series of religious wars authorized by the Pope to take control of Jerusalem. While militarily mixed, the Crusades reintroduced ancient Greek and Islamic knowledge to Europe, fueling the Renaissance.</p>
+      <div class="callout" style="background:var(--hist-bg);border-color:var(--hist)">The Black Death (1347–1351) killed 30–50% of Europe's population — perhaps 25 million people — in just 4 years. It reshaped European society, labor markets, and religion.</div>` },
+    { title:'The Renaissance', tag:'Early Modern', body:`
+      <h3>What was the Renaissance?</h3>
+      <p>The Renaissance ("rebirth") was a cultural movement in Europe (14th–17th century) that renewed interest in classical Greek and Roman knowledge, art, and philosophy. It began in Italy — particularly Florence — and spread north.</p>
+      <h3>Key Ideas: Humanism</h3>
+      <p>Humanists placed humans — not God — at the center of study. They believed in the potential of the individual, reason, and empirical observation.</p>
+      <h3>Iconic Figures</h3>
+      <ul>
+        <li>Leonardo da Vinci — painter, inventor, engineer, anatomist</li>
+        <li>Michelangelo — sculptor (David, Pietà), painter (Sistine Chapel)</li>
+        <li>Galileo Galilei — confirmed heliocentrism with a telescope</li>
+        <li>Gutenberg — printing press (c.1440) spread knowledge rapidly</li>
+      </ul>
+      <div class="callout" style="background:var(--hist-bg);border-color:var(--hist)">Before the printing press, copying a book took a monk months. After it, thousands of copies could be printed quickly — the Renaissance's information revolution is comparable to today's internet.</div>` },
+    { title:'World War I', tag:'20th Century', body:`
+      <h3>Causes (MAIN)</h3>
+      <ul>
+        <li><strong>Militarism:</strong> European powers built massive armies</li>
+        <li><strong>Alliances:</strong> Triple Alliance vs. Triple Entente</li>
+        <li><strong>Imperialism:</strong> competition for colonies</li>
+        <li><strong>Nationalism:</strong> ethnic groups seeking independence</li>
+      </ul>
+      <h3>The Spark</h3>
+      <p>Archduke Franz Ferdinand of Austria-Hungary was assassinated in Sarajevo on June 28, 1914 by Gavrilo Princip, a Bosnian-Serb nationalist. The alliance system drew nearly all of Europe into war within weeks.</p>
+      <h3>Key Events & End</h3>
+      <p>Trench warfare created stalemate on the Western Front. The U.S. entered in 1917. Germany surrendered November 11, 1918 (the 11th hour of the 11th day of the 11th month). ~20 million died.</p>
+      <div class="callout" style="background:var(--hist-bg);border-color:var(--hist)">The harsh Treaty of Versailles — blaming Germany and demanding massive reparations — created the resentment that many historians argue made World War II almost inevitable.</div>` },
+    { title:'World War II', tag:'20th Century', body:`
+      <h3>Causes & Outbreak</h3>
+      <p>Hitler's Nazi Germany invaded Poland on September 1, 1939. Britain and France declared war two days later. Japan's attack on Pearl Harbor (December 7, 1941) brought the United States into the conflict.</p>
+      <h3>The Holocaust</h3>
+      <p>Nazi Germany systematically murdered 6 million Jewish people and millions of others (Roma, disabled, political opponents, LGBTQ+ people) in what is called the Holocaust — one of history's greatest crimes against humanity.</p>
+      <h3>End of the War</h3>
+      <p>Germany surrendered May 8, 1945 (VE Day). After the U.S. dropped atomic bombs on Hiroshima (Aug 6) and Nagasaki (Aug 9), Japan surrendered September 2, 1945 (VJ Day).</p>
+      <div class="callout" style="background:var(--hist-bg);border-color:var(--hist)">WWII was the deadliest conflict in human history — estimates range from 70 to 85 million deaths, about 3% of the world's 1940 population.</div>` },
+    { title:'World Geography Essentials', tag:'Geography', body:`
+      <h3>Continents & Oceans</h3>
+      <p>7 continents: Africa, Antarctica, Asia, Australia/Oceania, Europe, North America, South America. 5 oceans: Pacific (largest), Atlantic, Indian, Southern, Arctic.</p>
+      <h3>Latitude & Longitude</h3>
+      <p>Latitude runs east-west (parallel lines from equator). Longitude runs north-south (meridians from prime meridian/Greenwich). Together they form the coordinate grid system.</p>
+      <h3>Climate Zones</h3>
+      <ul>
+        <li>Tropical (near equator): hot and wet year-round</li>
+        <li>Temperate (mid-latitudes): 4 seasons</li>
+        <li>Polar (near poles): extremely cold</li>
+        <li>Arid (deserts): very little rainfall</li>
+      </ul>
+      <div class="callout" style="background:var(--hist-bg);border-color:var(--hist)">The Amazon Rainforest in South America is the world's largest tropical rainforest — home to ~10% of all species on Earth and called "the lungs of the planet" for producing 20% of the world's oxygen.</div>` },
+    { title:'The Cold War', tag:'20th Century', body:`
+      <h3>What was it?</h3>
+      <p>A geopolitical tension between the USA (capitalism/democracy) and USSR (communism) from 1947 to 1991. "Cold" because the two superpowers never directly fought each other — instead they competed through proxy wars, espionage, and an arms race.</p>
+      <h3>Key Events</h3>
+      <ul>
+        <li>1947: Truman Doctrine — U.S. pledges to contain communism</li>
+        <li>1950–53: Korean War (first major proxy conflict)</li>
+        <li>1957: USSR launches Sputnik — the Space Race begins</li>
+        <li>1962: Cuban Missile Crisis — closest the world came to nuclear war</li>
+        <li>1969: U.S. lands on the Moon (Apollo 11)</li>
+        <li>1989: Berlin Wall falls — symbolic end of Cold War</li>
+        <li>1991: USSR dissolves into 15 independent nations</li>
+      </ul>
+      <div class="callout" style="background:var(--hist-bg);border-color:var(--hist)">At the height of the Cold War, the U.S. and USSR together had over 60,000 nuclear warheads — enough to destroy civilization many times over. This "mutually assured destruction" (MAD) paradoxically kept the peace.</div>` },
+  ],
+  lang:[
+    { title:'Parts of Speech', tag:'Grammar', body:`
+      <h3>The 8 Parts of Speech</h3>
+      <ul>
+        <li><strong>Noun:</strong> person, place, thing, or idea (dog, London, freedom)</li>
+        <li><strong>Pronoun:</strong> replaces a noun (he, she, they, it, we)</li>
+        <li><strong>Verb:</strong> action or state of being (run, is, seem)</li>
+        <li><strong>Adjective:</strong> describes a noun (tall, blue, ancient)</li>
+        <li><strong>Adverb:</strong> modifies verbs/adjectives/adverbs (quickly, very, never)</li>
+        <li><strong>Preposition:</strong> shows relationship (in, on, under, between)</li>
+        <li><strong>Conjunction:</strong> connects words/clauses (and, but, because, although)</li>
+        <li><strong>Interjection:</strong> expresses emotion (Wow! Ouch! Hey!)</li>
+      </ul>
+      <div class="callout" style="background:var(--lang-bg);border-color:var(--lang)">One word can be different parts of speech depending on context. "Run" is a verb ("I run daily") but a noun in "a home run."</div>` },
+    { title:'Literary Devices', tag:'Literature', body:`
+      <h3>Figurative Language</h3>
+      <ul>
+        <li><strong>Simile:</strong> comparison using "like" or "as" — "Her smile was like sunshine"</li>
+        <li><strong>Metaphor:</strong> direct comparison — "Time is money"</li>
+        <li><strong>Personification:</strong> giving human traits to non-humans — "The wind whispered"</li>
+        <li><strong>Hyperbole:</strong> extreme exaggeration — "I've told you a million times"</li>
+        <li><strong>Irony:</strong> saying the opposite of what's meant — "Oh great, another Monday"</li>
+        <li><strong>Alliteration:</strong> repeating initial consonant sounds — "Peter Piper picked..."</li>
+      </ul>
+      <h3>Narrative Devices</h3>
+      <ul>
+        <li><strong>Foreshadowing:</strong> hints at future events</li>
+        <li><strong>Flashback:</strong> narrative jumps to the past</li>
+        <li><strong>Symbolism:</strong> objects represent deeper meanings (a dove = peace)</li>
+        <li><strong>Dramatic irony:</strong> audience knows what characters don't</li>
+      </ul>` },
+    { title:'Essay Writing Structure', tag:'Writing', body:`
+      <h3>The Five-Paragraph Essay</h3>
+      <p>The classic academic essay structure works for most high school writing tasks:</p>
+      <ul>
+        <li><strong>Introduction:</strong> Hook → Background → Thesis statement</li>
+        <li><strong>Body Paragraph 1:</strong> Topic sentence → Evidence → Analysis → Transition</li>
+        <li><strong>Body Paragraph 2:</strong> Same structure, second point</li>
+        <li><strong>Body Paragraph 3:</strong> Same structure, third point</li>
+        <li><strong>Conclusion:</strong> Restate thesis → Summarize → Clincher/broader significance</li>
+      </ul>
+      <h3>The Thesis Statement</h3>
+      <p>Your thesis is the most important sentence in your essay. It states your argument clearly and specifically. Avoid: "In this essay I will..." Instead: "The strict child labor laws of the Progressive Era reflect a fundamental shift in American values regarding childhood, work, and government responsibility."</p>
+      <div class="callout" style="background:var(--lang-bg);border-color:var(--lang)">Strong essays use the PEEL structure per paragraph: Point → Evidence → Explanation → Link back to thesis.</div>` },
+    { title:'Sentence Structure', tag:'Grammar', body:`
+      <h3>Types of Sentences</h3>
+      <ul>
+        <li><strong>Simple:</strong> one independent clause — "The dog barked."</li>
+        <li><strong>Compound:</strong> two independent clauses joined — "The dog barked, and the cat ran."</li>
+        <li><strong>Complex:</strong> independent + dependent clause — "Although it was raining, we went out."</li>
+        <li><strong>Compound-complex:</strong> combines both — "Although it was raining, we went out, and we had fun."</li>
+      </ul>
+      <h3>Common Errors</h3>
+      <ul>
+        <li><strong>Run-on:</strong> two sentences improperly joined — fix with a period, semicolon, or conjunction</li>
+        <li><strong>Fragment:</strong> incomplete sentence missing a subject or verb — "Because it was cold." (no main clause)</li>
+        <li><strong>Comma splice:</strong> two independent clauses joined by only a comma — add a conjunction or use a semicolon</li>
+      </ul>` },
+    { title:'Poetry: Forms & Analysis', tag:'Literature', body:`
+      <h3>Major Poetic Forms</h3>
+      <ul>
+        <li><strong>Haiku:</strong> 3 lines, 5-7-5 syllables, traditionally about nature</li>
+        <li><strong>Sonnet:</strong> 14 lines, iambic pentameter (Shakespeare used ABAB CDCD EFEF GG)</li>
+        <li><strong>Free verse:</strong> no fixed rhyme or meter (modern poetry standard)</li>
+        <li><strong>Ode:</strong> lyrical poem expressing praise or admiration</li>
+        <li><strong>Ballad:</strong> narrative poem often with a refrain, meant to be sung</li>
+      </ul>
+      <h3>Analyzing a Poem (SIFT)</h3>
+      <ul>
+        <li><strong>S</strong>ymbols: what do objects represent?</li>
+        <li><strong>I</strong>magery: sensory details the poet uses</li>
+        <li><strong>F</strong>igurative language: similes, metaphors, etc.</li>
+        <li><strong>T</strong>one: the poet's attitude (sad? hopeful? angry?)</li>
+      </ul>
+      <div class="callout" style="background:var(--lang-bg);border-color:var(--lang)">Iambic pentameter = 5 iambs per line. An iamb is an unstressed then stressed syllable: "da-DUM". Shakespeare's "Shall I compare thee to a summer's day" follows this pattern.</div>` },
+    { title:'Vocabulary Building', tag:'Vocabulary', body:`
+      <h3>Why Vocabulary Matters</h3>
+      <p>Research shows vocabulary size is one of the strongest predictors of academic success and comprehension. Every new word you learn makes it easier to learn the next.</p>
+      <h3>Common Prefixes</h3>
+      <ul>
+        <li>un-, in-, im-, il-, ir- = not (unhappy, invisible)</li>
+        <li>pre- = before (prehistoric, preview)</li>
+        <li>re- = again (redo, rewrite)</li>
+        <li>sub- = under (subway, submarine)</li>
+        <li>trans- = across (transport, translate)</li>
+        <li>inter- = between (international, interact)</li>
+      </ul>
+      <h3>Common Roots</h3>
+      <ul>
+        <li>bio = life (biology, biography)</li>
+        <li>geo = earth (geography, geology)</li>
+        <li>chron = time (chronological, chronicle)</li>
+        <li>dict = say (dictate, predict, contradict)</li>
+      </ul>` },
+    { title:'Reading Comprehension', tag:'Reading', body:`
+      <h3>Active Reading Strategies</h3>
+      <ul>
+        <li><strong>Preview:</strong> Read titles, headings, and first/last sentences before reading the full text</li>
+        <li><strong>Question:</strong> Turn headings into questions ("What caused the Civil War?")</li>
+        <li><strong>Annotate:</strong> Underline key points, circle unfamiliar words, write margin notes</li>
+        <li><strong>Summarize:</strong> After each section, state the main point in your own words</li>
+        <li><strong>Reflect:</strong> How does this connect to what you already know?</li>
+      </ul>
+      <h3>Identifying Main Idea vs. Details</h3>
+      <p>The main idea is the central point an author makes. Supporting details are examples, facts, and evidence that back up that point. Topic sentences usually contain the main idea of a paragraph.</p>
+      <div class="callout" style="background:var(--lang-bg);border-color:var(--lang)">Inference: drawing a conclusion from evidence not directly stated. If a story says "Maria glanced at her watch for the third time," you can infer she's anxious or waiting for something — it doesn't need to be said outright.</div>` },
+    { title:'Argumentation & Debate', tag:'Writing', body:`
+      <h3>Elements of a Strong Argument</h3>
+      <ul>
+        <li><strong>Claim:</strong> your position/thesis</li>
+        <li><strong>Evidence:</strong> facts, statistics, quotes, examples</li>
+        <li><strong>Reasoning:</strong> explain why the evidence supports the claim</li>
+        <li><strong>Counterargument:</strong> acknowledge the opposing view</li>
+        <li><strong>Rebuttal:</strong> explain why your argument is stronger</li>
+      </ul>
+      <h3>Logical Fallacies to Avoid</h3>
+      <ul>
+        <li><strong>Ad hominem:</strong> attacking the person, not the argument</li>
+        <li><strong>Straw man:</strong> misrepresenting someone's view to attack it</li>
+        <li><strong>False dichotomy:</strong> presenting only 2 options when more exist</li>
+        <li><strong>Bandwagon:</strong> "Everyone believes it, so it must be true"</li>
+      </ul>
+      <div class="callout" style="background:var(--lang-bg);border-color:var(--lang)">Ethos (credibility), Pathos (emotion), and Logos (logic) are Aristotle's three modes of persuasion — still the foundation of argumentation 2,400 years later.</div>` },
+  ],
+};
+
+// ── QUIZ QUESTIONS ──
+const QUIZ = {
+  math:[
+    {q:"What is the slope of y = 3x − 5?", o:["3","−5","5","−3"], a:0, e:"In y = mx + b form, m is the slope. Here m = 3."},
+    {q:"Solve: 2x² − 8 = 0. What are the values of x?", o:["x = ±2","x = ±4","x = 2","x = 4"], a:0, e:"2x² = 8 → x² = 4 → x = ±2."},
+    {q:"What is the probability of rolling a prime number on a standard die?", o:["1/2","1/3","2/3","1/6"], a:0, e:"Prime numbers on a die: 2, 3, 5 → 3 out of 6 outcomes = 1/2."},
+    {q:"A right triangle has legs 5 and 12. What is the hypotenuse?", o:["13","11","17","15"], a:0, e:"a² + b² = c² → 25 + 144 = 169 → c = 13."},
+    {q:"What is the mean of: 8, 12, 15, 9, 6?", o:["10","11","12","9"], a:0, e:"Sum = 50. Mean = 50 ÷ 5 = 10."},
+    {q:"Simplify: 3x² × 2x³", o:["6x⁵","5x⁵","6x⁶","5x⁶"], a:0, e:"Multiply coefficients (3×2=6) and add exponents (2+3=5) → 6x⁵."},
+    {q:"What is the area of a circle with radius 7? (use π≈3.14)", o:["153.86","43.96","21.98","87.92"], a:0, e:"A = πr² = 3.14 × 49 ≈ 153.86."},
+    {q:"Factor completely: x² − 9", o:["(x+3)(x−3)","(x−3)²","(x+9)(x−1)","(x+3)²"], a:0, e:"This is a difference of squares: a²−b² = (a+b)(a−b). So x²−9 = (x+3)(x−3)."},
+    {q:"What does a negative discriminant mean in a quadratic?", o:["No real solutions","Two real solutions","One real solution","The parabola opens down"], a:0, e:"The discriminant is b²−4ac. If negative, the equation has no real (only complex) solutions."},
+    {q:"Which function grows fastest for large x?", o:["f(x)=2ˣ","f(x)=x³","f(x)=100x","f(x)=x²+100"], a:0, e:"Exponential functions (2ˣ) eventually outgrow any polynomial function."},
+  ],
+  sci:[
+    {q:"Which organelle is responsible for cellular respiration (energy production)?", o:["Mitochondria","Nucleus","Ribosome","Vacuole"], a:0, e:"The mitochondria produces ATP through cellular respiration — it's the 'powerhouse of the cell.'"},
+    {q:"What is the net equation for photosynthesis?", o:["6CO₂+6H₂O→C₆H₁₂O₆+6O₂","6O₂+6H₂O→C₆H₁₂O₆+6CO₂","C₆H₁₂O₆→6CO₂+6H₂O","6CO₂→C₆H₁₂O₆+O₂"], a:0, e:"Photosynthesis: 6 molecules of CO₂ and H₂O, using light, produce one glucose molecule and 6 O₂."},
+    {q:"Newton's Second Law states that F =", o:["ma","mv","m/a","mg"], a:0, e:"Force equals mass times acceleration. If m=10kg and a=3m/s², then F=30 Newtons."},
+    {q:"What type of bond holds complementary DNA strands together?", o:["Hydrogen bonds","Covalent bonds","Ionic bonds","Peptide bonds"], a:0, e:"Hydrogen bonds between base pairs (A-T, G-C) hold the double helix together — weak individually but strong collectively."},
+    {q:"Sound travels FASTEST through which medium?", o:["Steel","Water","Air","Vacuum"], a:0, e:"Sound travels faster through denser/stiffer media. In steel: ~5,000 m/s; water: ~1,500 m/s; air: ~343 m/s; vacuum: cannot travel."},
+    {q:"Which trophic level contains the MOST energy in an ecosystem?", o:["Producers","Primary consumers","Secondary consumers","Tertiary consumers"], a:0, e:"Producers (plants) contain the most energy. Only ~10% transfers to each higher level."},
+    {q:"What planet has the most moons?", o:["Saturn","Jupiter","Uranus","Neptune"], a:0, e:"As of recent counts, Saturn leads with 146+ confirmed moons, surpassing Jupiter."},
+    {q:"Which blood vessel carries oxygenated blood AWAY from the heart?", o:["Aorta","Pulmonary vein","Vena cava","Pulmonary artery"], a:0, e:"The aorta is the largest artery and carries oxygenated blood from the left ventricle to the body."},
+    {q:"What is the term for an organism that makes its own food?", o:["Autotroph","Heterotroph","Decomposer","Carnivore"], a:0, e:"Autotrophs (self-feeders) like plants use photosynthesis to make their own food."},
+    {q:"What is the SI unit of force?", o:["Newton","Joule","Watt","Pascal"], a:0, e:"The Newton (N) is the SI unit of force. 1 N = 1 kg·m/s²."},
+  ],
+  chem:[
+    {q:"What is the atomic number of Carbon?", o:["6","12","8","4"], a:0, e:"Atomic number = number of protons. Carbon has 6 protons (and usually 6 neutrons, giving atomic mass ~12)."},
+    {q:"Which type of bond involves the TRANSFER of electrons?", o:["Ionic","Covalent","Metallic","Hydrogen"], a:0, e:"Ionic bonds form when one atom transfers electrons to another, creating oppositely charged ions."},
+    {q:"What is the pH of a neutral solution at 25°C?", o:["7","0","14","5"], a:0, e:"pH 7 is neutral. Below 7 = acidic, above 7 = basic/alkaline."},
+    {q:"Which state of matter has a definite volume but no definite shape?", o:["Liquid","Solid","Gas","Plasma"], a:0, e:"Liquids have fixed volume (unlike gases) but take the shape of their container (unlike solids)."},
+    {q:"What does the Law of Conservation of Mass state?", o:["Mass is neither created nor destroyed in a reaction","Mass always increases in reactions","Mass is converted to energy","Mass decreases in exothermic reactions"], a:0, e:"In a chemical reaction, total mass of reactants = total mass of products."},
+    {q:"Avogadro's number is approximately:", o:["6.022×10²³","3.14×10²³","9.8×10²³","6.022×10¹²"], a:0, e:"One mole of any substance contains 6.022×10²³ particles (Avogadro's constant)."},
+    {q:"What is the product of an acid-base neutralization reaction?", o:["Salt and water","Only water","CO₂ and water","Only salt"], a:0, e:"Acid + Base → Salt + Water. Example: HCl + NaOH → NaCl + H₂O."},
+    {q:"Which subatomic particle determines the element's identity?", o:["Proton","Electron","Neutron","All equally"], a:0, e:"The number of protons (atomic number) is unique to each element and defines what element it is."},
+    {q:"A substance that releases H⁺ ions in solution is a(n):", o:["Acid","Base","Salt","Buffer"], a:0, e:"Acids donate H⁺ (protons) in solution. This is the Arrhenius definition of an acid."},
+    {q:"What is an isotope?", o:["Same element, different neutron count","Same element, different proton count","Different element, same mass","Same element, different electron count"], a:0, e:"Isotopes of an element have the same number of protons but different numbers of neutrons (e.g., Carbon-12 and Carbon-14)."},
+  ],
+  hist:[
+    {q:"Where did the world's first writing system originate?", o:["Mesopotamia","Egypt","China","India"], a:0, e:"The Sumerians of Mesopotamia developed cuneiform writing around 3400 BCE — the earliest known writing system."},
+    {q:"The fall of the Western Roman Empire is traditionally dated to:", o:["476 CE","410 CE","395 CE","500 CE"], a:0, e:"In 476 CE, the Germanic chieftain Odoacer deposed the last Western Roman emperor, Romulus Augustulus."},
+    {q:"The Black Death was primarily caused by:", o:["Yersinia pestis bacteria","A virus","Toxic fumes","A fungal infection"], a:0, e:"The Black Death (1347–1351) was bubonic plague caused by the bacterium Yersinia pestis, spread by fleas on rats."},
+    {q:"Who painted the Sistine Chapel ceiling?", o:["Michelangelo","Leonardo da Vinci","Raphael","Botticelli"], a:0, e:"Michelangelo painted the Sistine Chapel ceiling (1508–1512) under Pope Julius II. The Creation of Adam is its most famous image."},
+    {q:"What was the immediate cause of World War I?", o:["Assassination of Archduke Franz Ferdinand","Germany's invasion of Belgium","Sinking of the Lusitania","Russian Revolution"], a:0, e:"Archduke Franz Ferdinand was assassinated on June 28, 1914, triggering the alliance system and starting WWI."},
+    {q:"The Holocaust was primarily responsible for killing:", o:["6 million Jewish people","2 million people","10 million Jewish people","Millions only in Eastern Europe"], a:0, e:"The Holocaust systematically murdered approximately 6 million Jewish people, plus millions of others, in Nazi-controlled Europe."},
+    {q:"The Cold War was primarily a conflict between:", o:["USA and USSR","USA and China","Britain and USSR","NATO and Warsaw Pact members only"], a:0, e:"The Cold War (1947–1991) was geopolitical tension between the capitalist United States and communist Soviet Union."},
+    {q:"The Equator is at which latitude?", o:["0°","23.5°N","90°N","45°S"], a:0, e:"The Equator is at 0° latitude and divides Earth into the Northern and Southern hemispheres."},
+    {q:"Which empire built Machu Picchu?", o:["Inca","Aztec","Maya","Olmec"], a:0, e:"The Inca Empire built Machu Picchu around 1450 CE. It's located in present-day Peru at 2,430 meters above sea level."},
+    {q:"The Berlin Wall fell in:", o:["1989","1991","1987","1985"], a:0, e:"The Berlin Wall fell on November 9, 1989, symbolizing the end of the Cold War. Germany officially reunified in 1990."},
+  ],
+  lang:[
+    {q:"Which of these is an example of personification?", o:["The trees danced in the wind","She ran as fast as a cheetah","Life is a journey","He cried a river of tears"], a:0, e:"Personification gives human qualities to non-humans. 'Trees dancing' attributes human action (dancing) to trees."},
+    {q:"What is the function of a thesis statement?", o:["States the central argument of an essay","Introduces the topic generally","Summarizes each body paragraph","Provides the conclusion"], a:0, e:"A thesis statement presents the writer's main argument or claim, typically at the end of the introduction."},
+    {q:"Which is an example of a complex sentence?", o:["Although it rained, we played outside.","We played outside and it rained.","It rained. We played outside.","It rained; we played outside."], a:0, e:"A complex sentence has one independent clause and at least one dependent clause. 'Although it rained' is the dependent clause."},
+    {q:"'All that glitters is not gold' is an example of:", o:["Paradox/irony","Simile","Alliteration","Hyperbole"], a:0, e:"This famous Shakespeare quote uses irony/paradox — something that glitters looks like gold but may not be valuable."},
+    {q:"The prefix 'bio-' means:", o:["Life","Earth","Water","Light"], a:0, e:"'Bio' comes from Greek meaning life. Biology (study of life), biography (life writing), biome (living area)."},
+    {q:"In 'Romeo and Juliet,' the audience knows both characters will die before they do. This is:", o:["Dramatic irony","Foreshadowing","Flashback","Symbolism"], a:0, e:"Dramatic irony occurs when the audience has knowledge that characters lack. Here, the prologue tells us the ending."},
+    {q:"Which sentence contains a dangling modifier?", o:["Running to the bus, the rain soaked her coat.","She ran quickly to the bus.","The rain soaked her coat as she ran.","Running fast, she caught the bus."], a:0, e:"A dangling modifier describes the wrong subject. 'Running to the bus, the rain soaked her coat' implies the rain was running."},
+    {q:"A Shakespearean sonnet has how many lines?", o:["14","12","16","10"], a:0, e:"All sonnets have 14 lines. Shakespearean sonnets have the rhyme scheme ABAB CDCD EFEF GG."},
+    {q:"The MAIN purpose of a counterargument in an essay is to:", o:["Strengthen your argument by acknowledging and rebutting opposition","Weaken your own thesis","Provide more evidence","Transition between paragraphs"], a:0, e:"Addressing and refuting counterarguments shows you've considered multiple perspectives, making your argument more credible."},
+    {q:"'The pen is mightier than the sword' is an example of:", o:["Metaphor","Simile","Alliteration","Personification"], a:0, e:"A metaphor makes a direct comparison without 'like' or 'as.' The pen IS the sword — it doesn't say 'like a sword.'"},
+  ],
+};
+
+// ── FLASHCARDS ──
+const FC = {
+  math:[
+    {q:"What does the discriminant tell you?",a:"Whether a quadratic has 0, 1, or 2 real solutions. Formula: b²−4ac"},
+    {q:"What is slope-intercept form?",a:"y = mx + b, where m = slope and b = y-intercept"},
+    {q:"Pythagorean theorem",a:"a² + b² = c² for right triangles (c is the hypotenuse)"},
+    {q:"Formula for area of a circle",a:"A = πr²"},
+    {q:"What is the difference between mean, median, and mode?",a:"Mean = average, Median = middle value, Mode = most frequent"},
+    {q:"What does f(x) mean?",a:"A function — maps input x to exactly one output value"},
+    {q:"How do you multiply exponents with the same base?",a:"Add the exponents: aᵐ × aⁿ = aᵐ⁺ⁿ"},
+    {q:"What is a prime number?",a:"A whole number greater than 1 with only 2 factors: 1 and itself"},
+  ],
+  sci:[
+    {q:"What is Newton's First Law?",a:"Objects stay at rest or in motion unless an unbalanced force acts on them (Inertia)"},
+    {q:"Photosynthesis equation",a:"6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂"},
+    {q:"What does DNA stand for?",a:"Deoxyribonucleic Acid"},
+    {q:"What is the base pairing rule in DNA?",a:"A pairs with T; G pairs with C"},
+    {q:"Wave speed formula",a:"Speed = Frequency × Wavelength"},
+    {q:"What is the 10% rule in ecology?",a:"Only ~10% of energy passes from one trophic level to the next"},
+    {q:"Name the 8 planets in order",a:"Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune"},
+    {q:"What does a cell membrane do?",a:"Controls what enters and exits the cell (selective permeability)"},
+  ],
+  chem:[
+    {q:"What is atomic number?",a:"The number of protons in an atom's nucleus — defines the element"},
+    {q:"What is Avogadro's number?",a:"6.022 × 10²³ — the number of particles in one mole"},
+    {q:"Difference between ionic and covalent bonds",a:"Ionic: electrons transferred. Covalent: electrons shared"},
+    {q:"What does pH 7 mean?",a:"Neutral — neither acidic nor basic (like pure water at 25°C)"},
+    {q:"What happens in a neutralization reaction?",a:"Acid + Base → Salt + Water"},
+    {q:"Law of Conservation of Mass",a:"Mass is neither created nor destroyed in a chemical reaction"},
+    {q:"What are the 3 states of matter?",a:"Solid (fixed shape/volume), Liquid (fixed volume), Gas (neither fixed)"},
+    {q:"What is an isotope?",a:"Atoms of the same element with different numbers of neutrons"},
+  ],
+  hist:[
+    {q:"When was the Magna Carta signed?",a:"1215 — King John of England signed it, limiting royal power"},
+    {q:"What sparked World War I?",a:"Assassination of Archduke Franz Ferdinand in Sarajevo, June 28, 1914"},
+    {q:"When did the Berlin Wall fall?",a:"November 9, 1989 — a key moment in ending the Cold War"},
+    {q:"What was the Renaissance?",a:"14th–17th century cultural rebirth in Europe emphasizing humanism and classical learning"},
+    {q:"What empire built Machu Picchu?",a:"The Inca Empire, around 1450 CE, in present-day Peru"},
+    {q:"How many people died in WWII?",a:"Approximately 70–85 million — about 3% of the 1940 world population"},
+    {q:"What does latitude measure?",a:"Distance north or south of the equator (0°–90°)"},
+    {q:"What was the Black Death?",a:"Bubonic plague (1347–51) that killed ~30-50% of Europe's population"},
+  ],
+  lang:[
+    {q:"What is a simile?",a:"A comparison using 'like' or 'as' — 'brave as a lion'"},
+    {q:"What is dramatic irony?",a:"When the audience knows something a character doesn't"},
+    {q:"PEEL paragraph structure",a:"Point → Evidence → Explanation → Link back to thesis"},
+    {q:"What are the 3 modes of persuasion (Aristotle)?",a:"Ethos (credibility), Pathos (emotion), Logos (logic)"},
+    {q:"What is a thesis statement?",a:"The central argument/claim of an essay, usually at the end of the intro"},
+    {q:"What is alliteration?",a:"Repetition of the same initial consonant sound in nearby words"},
+    {q:"What is a dangling modifier?",a:"A modifying phrase that does not clearly describe the intended subject"},
+    {q:"How many lines in a sonnet?",a:"14 lines — Shakespearean: ABAB CDCD EFEF GG"},
+  ],
+};
+
+// ── ACHIEVEMENTS ──
+const ACHS = [
+  {id:'first_lesson', e:'📖', n:'First Read', d:'Complete your first lesson', check:s=>s.lessons>=1},
+  {id:'lessons_10',   e:'🏫', n:'Studious',   d:'Complete 10 lessons',       check:s=>s.lessons>=10},
+  {id:'lessons_all',  e:'🎓', n:'Scholar',    d:'Complete all 40 lessons',   check:s=>s.lessons>=40},
+  {id:'first_quiz',   e:'❓', n:'Quiz Starter', d:'Complete your first quiz', check:s=>s.quizzes>=1},
+  {id:'quizzes_5',    e:'🏅', n:'Quiz Taker',  d:'Complete 5 quizzes',       check:s=>s.quizzes>=5},
+  {id:'perfect',      e:'💯', n:'Perfect Score', d:'Get 100% on a quiz',     check:s=>s._perfect},
+  {id:'xp_100',       e:'⭐', n:'Rising Star',  d:'Earn 100 XP',             check:s=>s.xp>=100},
+  {id:'xp_500',       e:'🌟', n:'XP Veteran',   d:'Earn 500 XP',            check:s=>s.xp>=500},
+  {id:'fc_10',        e:'🃏', n:'Flashmaster',  d:'Master 10 flashcards',   check:s=>s.fcKnown>=10},
+  {id:'all_subjects', e:'🌐', n:'Polymath',     d:'Study all 5 subjects',    check:s=>s._allSubjects},
+  {id:'accuracy_80',  e:'🎯', n:'Sharp Mind',   d:'Maintain 80%+ accuracy',  check:s=>s.totalAnswered>10&&s.totalCorrect/s.totalAnswered>=0.8},
+  {id:'streak_7',     e:'🔥', n:'On Fire',      d:'7-day streak',            check:s=>s.streak>=7},
+];
+
+// ════════ STATE ════════
+let state = {
+  xp:0, level:1, streak:1,
+  quizzes:0, lessons:0,
+  totalCorrect:0, totalAnswered:0,
+  fcKnown:0, _perfect:false, _allSubjects:false,
+  subjStats: {
+    math:{correct:0,total:0,lessons:0},
+    sci:{correct:0,total:0,lessons:0},
+    chem:{correct:0,total:0,lessons:0},
+    hist:{correct:0,total:0,lessons:0},
+    lang:{correct:0,total:0,lessons:0},
+  },
+  completedLessons: new Set(),
+  achievements: new Set(),
+  subjStudied: new Set(),
+};
+
+// ════════ NAVIGATION ════════
+let activeView = 'home';
+let activeLessonSubj = 'math';
+let activeQuizSubj = 'math';
+let activeFCSubj = 'math';
+
+function switchView(id, btn) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  activeView = id;
+  // sync all nav buttons
+  document.querySelectorAll('.hnav-btn, .sb-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(id==='lessons') renderLessons();
+  if(id==='quiz') startQuiz();
+  if(id==='flashcards') loadFC();
+  if(id==='progress') renderProgress();
+}
+
+function jumpLesson(subj) {
+  switchView('lessons', null);
+  document.querySelectorAll('#view-lessons .subj-tab').forEach(t=>{
+    t.classList.remove('active');
+    t.style.background = '';
+    t.style.borderColor = '';
+    if(t.dataset.s===subj) {
+      t.classList.add('active');
+      const c = SUBJECTS[subj].color;
+      t.style.background = `var(--${subj})`;
+      t.style.borderColor = `var(--${subj})`;
+    }
+  });
+  activeLessonSubj = subj;
+  renderLessons();
+}
+
+// ════════ LESSONS ════════
+function selectLessonSubject(tab) {
+  document.querySelectorAll('#view-lessons .subj-tab').forEach(t=>{
+    t.classList.remove('active');
+    t.style.background='';t.style.borderColor='';
+  });
+  tab.classList.add('active');
+  const s = tab.dataset.s;
+  tab.style.background = `var(--${s})`;
+  tab.style.borderColor = `var(--${s})`;
+  activeLessonSubj = s;
+  renderLessons();
+}
+
+function renderLessons() {
+  const list = document.getElementById('lessonList');
+  const s = activeLessonSubj;
+  const color = SUBJECTS[s].color;
+  list.innerHTML = LESSONS[s].map((l,i)=>{
+    const key = s+'-'+i;
+    const done = state.completedLessons.has(key);
+    return `<div class="lesson-row ${done?'completed':''}" onclick="openLesson('${s}',${i})">
+      <span class="lesson-num">${String(i+1).padStart(2,'0')}</span>
+      <span class="lesson-icon">${SUBJECTS[s].icon}</span>
+      <div class="lesson-info">
+        <div class="lesson-title">${l.title}</div>
+        <div class="lesson-meta">${l.tag} · ${done?'Completed ✓':'Click to read'}</div>
+      </div>
+      <span class="lesson-badge" style="background:${SUBJECTS[s].bg};color:${color}">${done?'Done':'Read'}</span>
+    </div>`;
+  }).join('');
+}
+
+let currentLessonKey = '';
+
+function openLesson(subj, idx) {
+  const l = LESSONS[subj][idx];
+  currentLessonKey = subj+'-'+idx;
+  document.getElementById('lpTitle').textContent = l.title;
+  document.getElementById('lpMeta').textContent = SUBJECTS[subj].name + ' · ' + l.tag;
+  document.getElementById('lpBody').innerHTML = l.body;
+  const done = state.completedLessons.has(currentLessonKey);
+  document.getElementById('lpComplete').textContent = done ? '✓ Already Completed' : '✓ Mark Complete (+20 XP)';
+  document.getElementById('lpComplete').disabled = done;
+  document.getElementById('lessonModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLesson() {
+  document.getElementById('lessonModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeLessonIfBg(e) {
+  if(e.target===document.getElementById('lessonModal')) closeLesson();
+}
+
+function completeLesson() {
+  if(state.completedLessons.has(currentLessonKey)) return;
+  state.completedLessons.add(currentLessonKey);
+  state.lessons++;
+  const subj = currentLessonKey.split('-')[0];
+  state.subjStats[subj].lessons++;
+  state.subjStudied.add(subj);
+  if(state.subjStudied.size===5) state._allSubjects = true;
+  awardXP(20);
+  toast('🎉 Lesson complete! +20 XP');
+  renderLessons();
+  closeLesson();
+  updateAll();
+  checkAchs();
+}
+
+// ════════ QUIZ ════════
+let quizQs=[], quizIdx=0, quizRight=0, quizAnswered=false;
+
+function selectQuizSubject(tab) {
+  document.querySelectorAll('#view-quiz .subj-tab').forEach(t=>{
+    t.classList.remove('active');t.style.background='';t.style.borderColor='';
+  });
+  tab.classList.add('active');
+  const s = tab.dataset.s;
+  tab.style.background = `var(--${s})`;
+  tab.style.borderColor = `var(--${s})`;
+  activeQuizSubj = s;
+  startQuiz();
+}
+
+function startQuiz() {
+  quizQs = shuffle([...QUIZ[activeQuizSubj]]).slice(0,5);
+  quizIdx=0; quizRight=0;
+  document.getElementById('quizResult').style.display='none';
+  document.getElementById('quizArea').style.display='block';
+  renderQ();
+}
+
+function renderQ() {
+  if(quizIdx>=quizQs.length){showQuizResult();return;}
+  const q = quizQs[quizIdx];
+  quizAnswered=false;
+  document.getElementById('qzBar').style.width=(quizIdx/quizQs.length*100)+'%';
+  const keys=['A','B','C','D'];
+  document.getElementById('quizArea').innerHTML=`
+    <div class="question-card">
+      <div class="q-tag">Question ${quizIdx+1} of ${quizQs.length} · ${SUBJECTS[activeQuizSubj].name}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="q-opts">
+        ${q.o.map((opt,i)=>`
+          <button class="q-opt" onclick="selectAns(this,${i})" data-i="${i}">
+            <span class="opt-key">${keys[i]}</span>${opt}
+          </button>`).join('')}
+      </div>
+      <div class="q-explain" id="qExp"></div>
+    </div>
+    <div style="margin-top:0.8rem">
+      <button class="btn btn-primary" id="qNext" onclick="nextQ()" style="display:none">Next →</button>
+    </div>`;
+}
+
+function selectAns(btn, idx) {
+  if(quizAnswered)return;
+  quizAnswered=true;
+  const q=quizQs[quizIdx];
+  document.querySelectorAll('.q-opt').forEach(b=>b.disabled=true);
+  const exp=document.getElementById('qExp');
+  if(idx===q.a){
+    btn.classList.add('correct');
+    quizRight++;
+    state.subjStats[activeQuizSubj].correct++;
+    state.totalCorrect++;
+    exp.className='q-explain show ok';
+    exp.innerHTML='✓ Correct! '+q.e;
+    awardXP(10);
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.q-opt')[q.a].classList.add('correct');
+    exp.className='q-explain show nope';
+    exp.innerHTML='✗ Not quite. '+q.e;
+  }
+  state.subjStats[activeQuizSubj].total++;
+  state.totalAnswered++;
+  state.subjStudied.add(activeQuizSubj);
+  document.getElementById('qNext').style.display='';
+  updateAll();
+}
+
+function nextQ(){quizIdx++;renderQ();}
+
+function showQuizResult(){
+  document.getElementById('qzBar').style.width='100%';
+  document.getElementById('quizArea').style.display='none';
+  const r=document.getElementById('quizResult');
+  r.style.display='block';
+  state.quizzes++;
+  if(quizRight===quizQs.length)state._perfect=true;
+  const pct=Math.round(quizRight/quizQs.length*100);
+  document.getElementById('resScore').textContent=quizRight+'/'+quizQs.length;
+  let msg='Keep going — review and retry!';
+  if(pct===100)msg='Perfect score! Incredible! 🌟';
+  else if(pct>=80)msg='Excellent work! Almost flawless!';
+  else if(pct>=60)msg='Good effort — review the explanations!';
+  document.getElementById('resMsg').textContent=msg;
+  awardXP(quizRight*5);
+  toast(`Quiz done! ${quizRight}/${quizQs.length} correct`);
+  updateAll();
+  checkAchs();
+}
+
+// ════════ FLASHCARDS ════════
+let fcIdx=0, fcFlipped=false, fcKnownCount={math:0,sci:0,chem:0,hist:0,lang:0};
+
+function selectFCSubj(tab){
+  document.querySelectorAll('#view-flashcards .subj-tab').forEach(t=>{
+    t.classList.remove('active');t.style.background='';t.style.borderColor='';
+  });
+  tab.classList.add('active');
+  const s=tab.dataset.s;
+  tab.style.background=`var(--${s})`;
+  tab.style.borderColor=`var(--${s})`;
+  activeFCSubj=s; fcIdx=0;
+  loadFC();
+}
+
+function loadFC(){
+  const cards=FC[activeFCSubj];
+  const c=cards[fcIdx%cards.length];
+  document.getElementById('fcQ').textContent=c.q;
+  document.getElementById('fcA').textContent=c.a;
+  document.getElementById('fcCount').textContent=`${(fcIdx%cards.length)+1} / ${cards.length}`;
+  document.getElementById('fcKnownLabel').textContent=`Known: ${fcKnownCount[activeFCSubj]}/${cards.length}`;
+  fcFlipped=false;
+  document.getElementById('fcScene').classList.remove('flip');
+}
+
+function flipFC(){
+  fcFlipped=!fcFlipped;
+  document.getElementById('fcScene').classList.toggle('flip',fcFlipped);
+}
+
+function fcNext(){
+  const len=FC[activeFCSubj].length;
+  fcIdx=(fcIdx+1)%len;
+  loadFC();
+}
+
+function fcPrev(){
+  const len=FC[activeFCSubj].length;
+  fcIdx=(fcIdx-1+len)%len;
+  loadFC();
+}
+
+function fcKnow(){
+  const max=FC[activeFCSubj].length;
+  if(fcKnownCount[activeFCSubj]<max) fcKnownCount[activeFCSubj]++;
+  state.fcKnown=Object.values(fcKnownCount).reduce((a,b)=>a+b,0);
+  awardXP(5);
+  toast('✓ Marked as known! +5 XP');
+  updateAll();
+  checkAchs();
+  fcNext();
+}
+
+// ════════ PROGRESS ════════
+function renderProgress(){
+  const cards=document.getElementById('progCards');
+  cards.innerHTML=Object.entries(state.subjStats).map(([s,st])=>{
+    const pct=st.total>0?Math.round(st.correct/st.total*100):0;
+    return `<div class="prog-card">
+      <div class="prog-card-top">
+        <div class="prog-card-name">${SUBJECTS[s].icon} ${SUBJECTS[s].name}</div>
+        <span class="prog-pct-label" style="color:var(--${s})">${pct}%</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:var(--${s})"></div></div>
+      <div class="prog-detail">${st.correct} correct / ${st.total} answered · ${st.lessons||0} lessons read</div>
+    </div>`;
+  }).join('');
+
+  const ag=document.getElementById('achGrid');
+  ag.innerHTML=ACHS.map(a=>{
+    const unlocked=state.achievements.has(a.id);
+    return `<div class="ach-card ${unlocked?'unlocked':'locked'}">
+      <div class="ach-emoji">${a.e}</div>
+      <div class="ach-name">${a.n}</div>
+      <div class="ach-desc">${a.d}</div>
+    </div>`;
+  }).join('');
+}
+
+// ════════ XP & LEVELS ════════
+function awardXP(amt){
+  state.xp+=amt;
+  state.level=Math.floor(state.xp/100)+1;
+  const pct=state.xp%100;
+  document.getElementById('xpBar').style.width=pct+'%';
+  document.getElementById('xpVal').textContent=state.xp+' XP';
+  document.getElementById('lvlEl').textContent='Level '+state.level;
+  xpPop('+'+amt+' XP');
+}
+
+// ════════ UPDATE ALL ════════
+function updateAll(){
+  document.getElementById('st-xp').textContent=state.xp;
+  document.getElementById('st-quiz').textContent=state.quizzes;
+  const acc=state.totalAnswered>0?Math.round(state.totalCorrect/state.totalAnswered*100)+'%':'—';
+  document.getElementById('st-acc').textContent=acc;
+  document.getElementById('st-lessons').textContent=state.lessons;
+  document.getElementById('st-fc').textContent=state.fcKnown;
+
+  Object.entries(state.subjStats).forEach(([s,st])=>{
+    const pct=st.total>0?Math.round(st.correct/st.total*100):0;
+    const cap=s.charAt(0).toUpperCase()+s.slice(1);
+    // sidebar
+    const sbF=document.getElementById('sb'+cap);
+    const sbP=document.getElementById('sb'+cap+'P');
+    if(sbF){sbF.style.width=pct+'%';sbP.textContent=pct+'%';}
+    // home cards
+    const hcF=document.getElementById('hc'+cap);
+    const hcP=document.getElementById('hc'+cap+'P');
+    if(hcF){hcF.style.width=pct+'%';hcP.textContent=pct+'%';}
+  });
+}
+
+// ════════ ACHIEVEMENTS ════════
+function checkAchs(){
+  ACHS.forEach(a=>{
+    if(!state.achievements.has(a.id)&&a.check(state)){
+      state.achievements.add(a.id);
+      toast(`🏆 Achievement Unlocked: ${a.n}!`);
+      awardXP(50);
+    }
+  });
+}
+
+// ════════ TOAST / XP POP ════════
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function xpPop(msg){
+  const p=document.getElementById('xpPop');
+  p.textContent=msg;
+  p.classList.remove('show');
+  void p.offsetWidth;
+  p.classList.add('show');
+}
+
+// ════════ UTILS ════════
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+// ════════ INIT ════════
+renderLessons();
+startQuiz();
+loadFC();
+updateAll();
+</script>
+</body>
+</html>
